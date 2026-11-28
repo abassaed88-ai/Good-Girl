@@ -75,3 +75,20 @@ The image supplied on 2026-11-29 is formally approved as the visual reference fo
 - Settings entry and every home shortcut must navigate to working screens; the home dashboard itself must be visually compared against the approved reference for acceptance.
 
 This section records the approved dashboard design reference only; it does not claim that the dashboard has already been implemented or accepted.
+
+
+## 14. Approved shared visual style for non-home screens — 2026-11-29
+
+The user's image supplied on 2026-11-29 is approved as a shared style reference for the color palette, field and button design, and shortcut/navigation symbols used throughout application screens and windows other than the home dashboard. The home dashboard continues to follow its separately approved reference (section 13).
+
+- Palette and modes: apply the blue/cyan/turquoise family shown in the reference, with coordinated light mode and dark navy mode; retain readable contrast and avoid inconsistent screen-specific palettes.
+- Headers and navigation: consistent compact top bar with back, home, screen title, and menu where applicable; consistent bottom app navigation/footer pattern where the reference shows it.
+- Fields and controls: rounded, clearly bordered input fields; coherent spacing, alignment and focus/selection states; legible Arabic RTL labels and Western digits.
+- Buttons: consistent rounded button shapes, blue/cyan primary actions, distinct but harmonious destructive/cancel actions, clear icons and labels, and accessible contrast.
+- Window shortcuts and symbols: use a coherent, recognizable icon style for actions and screen shortcuts across non-home windows, matching the visual language of the reference rather than generic placeholder glyphs.
+- Tables and lists: coordinated header styling, clear row separation, light surfaces in light mode, and corresponding readable dark-mode surfaces.
+- Dialogs and confirmation states: consistent modal/overlay, success and warning presentation, action buttons, and feedback.
+- Apply this style consistently to pricing/exchange-rate management, invoice entry, inventory, account lists/statements, reports, settings, dialogs and other non-home screens.
+- Acceptance: visual comparison against this reference is required for representative screens and controls. This is a design requirement only; it does not claim implementation or visual acceptance has already occurred.
+
+This reference is for screens/windows other than the home dashboard; the home dashboard icon/layout reference is section 13.
