@@ -524,6 +524,7 @@ private fun GoodGirlApp() {
                         salesReturnPage = "daily_sales"
                         requestNavigation("sales")
                     },
+                    onOpenSettings = { requestNavigation("settings") },
                     onUnsavedChangesChanged = { hasUnsavedChanges = it }
                 )
                 "price_settings" -> ProductPriceManagementScreen(
