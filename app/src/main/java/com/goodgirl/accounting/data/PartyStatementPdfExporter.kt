@@ -71,8 +71,7 @@ object PartyStatementPdfExporter {
         val relevant = if (party.kind == "CUSTOMER") setOf("RECEIVABLE", "RECEIVABLE_PAYMENT")
             else setOf("PAYABLE", "PAYABLE_PAYMENT")
         val balances = mutableMapOf<String, java.math.BigDecimal>()
-        val rows = entries.filter { it.entryType in relevant }
-            .sortedWith(compareBy({ it.occurredAt }, { it.id }))
+        val rows = PartyStatementRules.orderEntries(entries.filter { it.entryType in relevant })
             .map { entry ->
             val increase = if (party.kind == "CUSTOMER") entry.entryType == "RECEIVABLE" else entry.entryType == "PAYABLE"
             val previous = balances[entry.currencyCode] ?: java.math.BigDecimal.ZERO

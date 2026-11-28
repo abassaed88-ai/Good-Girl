@@ -112,6 +112,7 @@ import com.goodgirl.accounting.data.GeneralLedgerStatementsPdfExporter
 import com.goodgirl.accounting.data.PartyRepository
 import com.goodgirl.accounting.data.PartyPaymentRepository
 import com.goodgirl.accounting.data.PartyStatementPdfExporter
+import com.goodgirl.accounting.data.PartyStatementRules
 import com.goodgirl.accounting.data.ProductBarcodeLabelPdfExporter
 import com.goodgirl.accounting.data.ProductBarcodeLabelBatchItem
 import com.goodgirl.accounting.data.ProductBarcodeRepository
@@ -3601,8 +3602,7 @@ private fun PartyStatementScreen(
         } else {
             setOf("PAYABLE", "PAYABLE_PAYMENT")
         }
-        entries.filter { it.entryType in relevantTypes }
-            .sortedWith(compareBy({ it.occurredAt }, { it.id }))
+        PartyStatementRules.orderEntries(entries.filter { it.entryType in relevantTypes })
     }
     val runningRows = remember(statementEntries, party?.kind) {
         val balances = mutableMapOf<String, BigDecimal>()
@@ -3729,7 +3729,7 @@ private fun PartyStatementScreen(
                     }
                 },
                 enabled = !isSavingPayment && (showPaymentForm || availableCurrencies.isNotEmpty()),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("party-payment-toggle")
             ) {
                 Text(if (party?.kind == "CUSTOMER") "تسجيل تحصيل مستقل" else "تسجيل دفعة مستقلة")
             }
@@ -3740,7 +3740,7 @@ private fun PartyStatementScreen(
                         OutlinedTextField(
                             paymentAmount,
                             { paymentAmount = it },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("party-payment-amount"),
                             label = { Text("المبلغ") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true
@@ -3758,7 +3758,7 @@ private fun PartyStatementScreen(
                                     Button(
                                         onClick = { selectPaymentCurrency(currency) },
                                         enabled = !isSavingPayment,
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).testTag("party-payment-currency-$currency"),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (selected) BrandBlue else CardSurface,
                                             contentColor = if (selected) Color.White else Ink
@@ -3790,7 +3790,7 @@ private fun PartyStatementScreen(
                             OutlinedTextField(
                                 paymentRate,
                                 { paymentRate = it },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().testTag("party-payment-exchange-rate"),
                                 label = { Text("سعر صرف الدولار وقت الحركة") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true
@@ -3801,7 +3801,7 @@ private fun PartyStatementScreen(
                         OutlinedTextField(
                             paymentNote,
                             { paymentNote = it },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("party-payment-note"),
                             label = { Text("البيان / الملاحظة") },
                             minLines = 2
                         )
@@ -3833,7 +3833,7 @@ private fun PartyStatementScreen(
                                 }
                             },
                             enabled = !isSavingPayment && paymentCurrency in availableCurrencies,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().testTag("party-payment-confirm")
                         ) {
                             Text(if (isSavingPayment) "جارٍ الحفظ..." else "تأكيد الحركة")
                         }
@@ -4120,7 +4120,10 @@ private fun PartyManagementScreen(
                             val label = if (party.kind == "CUSTOMER") "مستحق لنا" else "مستحق علينا"
                             Text(label + ": " + balance.stripTrailingZeros().toPlainString() + " " + currency, color = BrandBlue, fontSize = 12.sp)
                         }
-                        TextButton(onClick = { onOpenStatement(party.id) }) { Text("كشف الحساب") }
+                        TextButton(
+                            onClick = { onOpenStatement(party.id) },
+                            modifier = Modifier.testTag("party-statement-${party.id}")
+                        ) { Text("كشف الحساب") }
                         if (party.note.isNotBlank()) Text("ملاحظة: " + party.note, color = MutedText, fontSize = 12.sp)
                     }
                 }

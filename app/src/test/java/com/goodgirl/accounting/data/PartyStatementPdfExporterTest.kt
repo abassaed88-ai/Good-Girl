@@ -42,6 +42,28 @@ class PartyStatementPdfExporterTest {
     }
 
     @Test
+    fun supplierStatementOrdersInvoiceBeforeSameTimestampPayment() {
+        val party = PartyEntity("same-time", "مورد تزامن", "SUPPLIER", createdAt = 500L)
+        val entries = listOf(
+            LedgerEntryEntity(
+                "a-payment", "same-time", "PAYABLE_PAYMENT", "50", "SYP", "1",
+                "SUPPLIER_PAYMENT", "pay-1", 1000L, "دفعة"
+            ),
+            LedgerEntryEntity(
+                "z-invoice", "same-time", "PAYABLE", "50", "SYP", "1",
+                "PURCHASE_INVOICE", "invoice-1", 1000L, "فاتورة شراء"
+            )
+        )
+
+        val content = PartyStatementPdfExporter.buildContent(party, entries, 2000L)
+
+        assertTrue(content.contains("الرصيد بعد الحركة: 0 SYP"))
+        assertTrue(content.contains("الرصيد بعد الحركة: 50 SYP"))
+        assertTrue(content.indexOf("فاتورة شراء / زيادة مستحق") <
+            content.indexOf("دفعة مورد / تخفيض المستحق"))
+    }
+
+    @Test
     fun emptySupplierStatementHasHelpfulMessage() {
         val party = PartyEntity("p2", "مورد تجريبي", "SUPPLIER", createdAt = 500L)
         val content = PartyStatementPdfExporter.buildContent(party, emptyList(), 4000L)
