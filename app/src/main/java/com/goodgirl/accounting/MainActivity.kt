@@ -182,60 +182,13 @@ private val DarkPalette = AppPalette(
 )
 
 
-private val LightMintPalette = AppPalette(
-    brandBlue = Color(0xFF398F82),
-    background = Color(0xFFEAF5F1),
-    cardSurface = Color(0xFFFFFFFF),
-    softGreen = Color(0xFF34865A),
-    softRed = Color(0xFFC34D5A),
-    softPurple = Color(0xFF398F82),
-    ink = Color(0xFF203A37),
-    mutedText = Color(0xFF607A75),
-    surfaceVariant = Color(0xFFDCEDE7)
-)
-
-private val DarkMintPalette = AppPalette(
-    brandBlue = Color(0xFF85D4C1),
-    background = Color(0xFF101F1C),
-    cardSurface = Color(0xFF1D302B),
-    softGreen = Color(0xFF83D3A8),
-    softRed = Color(0xFFFF929A),
-    softPurple = Color(0xFF9BDACA),
-    ink = Color(0xFFE7F3EF),
-    mutedText = Color(0xFFA9C2B9),
-    surfaceVariant = Color(0xFF2C443E)
-)
-
-private val LightRosePalette = AppPalette(
-    brandBlue = Color(0xFFB87596),
-    background = Color(0xFFF7EEF3),
-    cardSurface = Color(0xFFFFFFFF),
-    softGreen = Color(0xFF34865A),
-    softRed = Color(0xFFC34D5A),
-    softPurple = Color(0xFFB87596),
-    ink = Color(0xFF43313C),
-    mutedText = Color(0xFF7A6672),
-    surfaceVariant = Color(0xFFEEDFE7)
-)
-
-private val DarkRosePalette = AppPalette(
-    brandBlue = Color(0xFFD9A7BE),
-    background = Color(0xFF201821),
-    cardSurface = Color(0xFF302431),
-    softGreen = Color(0xFF8ACDAA),
-    softRed = Color(0xFFFFA0AC),
-    softPurple = Color(0xFFE0B4C9),
-    ink = Color(0xFFF4EAF0),
-    mutedText = Color(0xFFC0AAB7),
-    surfaceVariant = Color(0xFF443543)
-)
-
-internal fun appPaletteFor(isDark: Boolean, paletteId: String): AppPalette =
-    when (normalizeAppPaletteId(paletteId)) {
-        "mint" -> if (isDark) DarkMintPalette else LightMintPalette
-        "rose" -> if (isDark) DarkRosePalette else LightRosePalette
-        else -> if (isDark) DarkPalette else LightPalette
-    }
+internal fun appPaletteFor(
+    isDark: Boolean,
+    @Suppress("UNUSED_PARAMETER") paletteId: String
+): AppPalette {
+    // The approved visual identity has one coordinated light/dark blue palette.
+    return if (isDark) DarkPalette else LightPalette
+}
 
 
 private val homeShortcutOptions = listOf(
@@ -263,11 +216,7 @@ internal val SoftPurple get() = activePalette.softPurple
 internal val Ink get() = activePalette.ink
 internal val MutedText get() = activePalette.mutedText
 private val BrandOnPrimary get() =
-    if (activePalette == DarkPalette || activePalette == DarkMintPalette || activePalette == DarkRosePalette) {
-        Color(0xFF10232C)
-    } else {
-        Color.White
-    }
+    if (activePalette == DarkPalette) Color(0xFF10232C) else Color.White
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -297,9 +246,6 @@ private fun GoodGirlApp() {
     var fontScale by remember {
         mutableStateOf(normalizeAppFontScale(settingsPreferences.getFloat("font_scale", 1.0f)))
     }
-    var paletteId by remember {
-        mutableStateOf(normalizeAppPaletteId(settingsPreferences.getString("palette_id", "ocean") ?: "ocean"))
-    }
     var visibleShortcutIds by remember {
         mutableStateOf(
             (settingsPreferences.getStringSet("home_shortcuts", null)?.toSet() ?: defaultHomeShortcutIds)
@@ -313,7 +259,7 @@ private fun GoodGirlApp() {
             }
         )
     }
-    val selectedPalette = appPaletteFor(darkThemeEnabled, paletteId)
+    val selectedPalette = appPaletteFor(darkThemeEnabled, "ocean")
     SideEffect {
         activePalette = selectedPalette
         (context as? MainActivity)?.window?.let { window ->
@@ -492,12 +438,6 @@ private fun GoodGirlApp() {
                         val normalized = normalizeAppFontScale(scale)
                         settingsPreferences.edit().putFloat("font_scale", normalized).apply()
                         fontScale = normalized
-                    },
-                    paletteId = paletteId,
-                    onPaletteChanged = { id ->
-                        val normalized = normalizeAppPaletteId(id)
-                        settingsPreferences.edit().putString("palette_id", normalized).apply()
-                        paletteId = normalized
                     },
                     visibleShortcutIds = visibleShortcutIds,
                     onVisibleShortcutIdsChanged = { ids ->
@@ -1231,8 +1171,6 @@ private fun SettingsScreen(
     onDarkThemeChanged: (Boolean) -> Unit,
     fontScale: Float,
     onFontScaleChanged: (Float) -> Unit,
-    paletteId: String,
-    onPaletteChanged: (String) -> Unit,
     visibleShortcutIds: Set<String>,
     onVisibleShortcutIdsChanged: (Set<String>) -> Unit,
     homeShortcutLabels: Map<String, String>,
@@ -1331,45 +1269,14 @@ private fun SettingsScreen(
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("ألوان التطبيق", color = Ink, fontWeight = FontWeight.Bold)
+                Text("ألوان التطبيق المعتمدة", color = Ink, fontWeight = FontWeight.Bold)
                 Text(
-                    "اختر مجموعة الألوان. عند تفعيل الوضع الداكن تتحول المجموعة المختارة إلى نسختها الداكنة تلقائياً.",
+                    "تُستخدم هوية موحدة في جميع الشاشات: أزرق جليدي وبطاقات بيضاء ولمسات تركوازية في الوضع الفاتح، وكحلي داكن مع تركواز في الوضع الداكن. بدّل الوضع من مفتاح المظهر أعلاه.",
                     color = MutedText,
                     fontSize = 12.sp
                 )
-                listOf(
-                    "ocean" to "الأزرق الجليدي",
-                    "mint" to "النعناعي",
-                    "rose" to "الوردي الهادئ"
-                ).forEach { (id, label) ->
-                    val selected = paletteId == id
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onPaletteChanged(id) }
-                            .background(
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)
-                                } else {
-                                    Color.Transparent
-                                },
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(label, color = Ink, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
-                        Text(
-                            if (selected) "محدد" else "اختيار",
-                            color = if (selected) MaterialTheme.colorScheme.primary else MutedText,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
             }
         }
         Card(
