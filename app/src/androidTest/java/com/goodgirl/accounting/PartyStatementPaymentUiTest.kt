@@ -75,7 +75,9 @@ class PartyStatementPaymentUiTest {
                 composeRule.onAllNodesWithText("ليرة سورية (SYP)")
                     .fetchSemanticsNodes().isEmpty()
             )
-            composeRule.onNodeWithTag("party-payment-exchange-rate").assertIsDisplayed()
+            composeRule.onNodeWithTag("party-payment-exchange-rate")
+                .performScrollTo()
+                .assertIsDisplayed()
 
             composeRule.onNodeWithTag("party-payment-amount")
                 .performScrollTo()
