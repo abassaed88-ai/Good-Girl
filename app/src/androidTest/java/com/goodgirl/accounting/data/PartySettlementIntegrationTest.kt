@@ -410,6 +410,131 @@ class PartySettlementIntegrationTest {
         }
     }
 
+
+    @Test
+    fun supplierPaymentsRemainCurrencySeparatedAndRejectWrongCurrencyOrOverpayment() = runBlocking {
+        val database = newInMemoryDatabase()
+        try {
+            val parties = PartyRepository(database)
+            val payments = PartyPaymentRepository(database)
+
+            parties.saveParty(
+                id = null,
+                kind = "SUPPLIER",
+                name = "مورد بالدولار",
+                phone = "",
+                address = "",
+                note = "اختبار فصل العملات",
+                openingBalance = "25.75",
+                currencyCode = "USD",
+                openingExchangeRate = "15250"
+            )
+            parties.saveParty(
+                id = null,
+                kind = "SUPPLIER",
+                name = "مورد بالليرة",
+                phone = "",
+                address = "",
+                note = "اختبار فصل العملات",
+                openingBalance = "100000",
+                currencyCode = "SYP",
+                openingExchangeRate = "1"
+            )
+
+            val usdSupplier = database.partyDao().getAll().single { it.name == "مورد بالدولار" }
+            val sypSupplier = database.partyDao().getAll().single { it.name == "مورد بالليرة" }
+
+            // A supplier's balance in one currency must not authorize payment in another.
+            val wrongCurrencyRejected = try {
+                payments.recordPayment(
+                    partyId = usdSupplier.id,
+                    amount = "1",
+                    currencyCode = "SYP",
+                    exchangeRate = "1",
+                    note = "محاولة بعملة خاطئة"
+                )
+                false
+            } catch (_: IllegalArgumentException) {
+                true
+            }
+            assertEquals(true, wrongCurrencyRejected)
+
+            // A payment above the outstanding balance must be rejected without partial writes.
+            val overpaymentRejected = try {
+                payments.recordPayment(
+                    partyId = usdSupplier.id,
+                    amount = "25.76",
+                    currencyCode = "USD",
+                    exchangeRate = "15250",
+                    note = "محاولة دفع زائد"
+                )
+                false
+            } catch (_: IllegalArgumentException) {
+                true
+            }
+            assertEquals(true, overpaymentRejected)
+            assertEquals(2, database.journalEntryDao().getAll().size)
+            assertEquals(2, database.ledgerDao().getAll().size)
+
+            val usdPayment = payments.recordPayment(
+                partyId = usdSupplier.id,
+                amount = "10",
+                currencyCode = "USD",
+                exchangeRate = "15250",
+                note = "دفعة بالدولار"
+            )
+            val sypPayment = payments.recordPayment(
+                partyId = sypSupplier.id,
+                amount = "25000",
+                currencyCode = "SYP",
+                exchangeRate = "1",
+                note = "دفعة بالليرة"
+            )
+
+            val usdBalance = PartyBalanceCalculator.calculate(
+                "SUPPLIER",
+                database.ledgerDao().getForParty(usdSupplier.id)
+            )
+            val sypBalance = PartyBalanceCalculator.calculate(
+                "SUPPLIER",
+                database.ledgerDao().getForParty(sypSupplier.id)
+            )
+            assertDecimal("15.75", usdBalance.getValue("USD").toPlainString())
+            assertEquals(false, usdBalance.containsKey("SYP"))
+            assertDecimal("75000", sypBalance.getValue("SYP").toPlainString())
+            assertEquals(false, sypBalance.containsKey("USD"))
+
+            val usdJournal = database.journalEntryDao().getAll().single { it.sourceId == usdPayment.paymentId }
+            val sypJournal = database.journalEntryDao().getAll().single { it.sourceId == sypPayment.paymentId }
+            assertEquals("USD", usdJournal.currencyCode)
+            assertEquals("15250", usdJournal.exchangeRateSnapshot)
+            assertEquals("SYP", sypJournal.currencyCode)
+            assertEquals("1", sypJournal.exchangeRateSnapshot)
+
+            val cashOuts = database.ledgerDao().getAll().filter { it.entryType == "CASH_OUT" }
+            assertEquals(2, cashOuts.size)
+            assertDecimal(
+                "10",
+                cashOuts.single { it.currencyCode == "USD" }.amount
+            )
+            assertDecimal(
+                "25000",
+                cashOuts.single { it.currencyCode == "SYP" }.amount
+            )
+
+            val journals = database.journalEntryDao().getAll()
+            assertEquals(4, journals.size)
+            journals.forEach { journal ->
+                val lines = database.journalLineDao().getForEntry(journal.id)
+                val debits = lines.fold(BigDecimal.ZERO) { sum, line -> sum + line.debit.toBigDecimal() }
+                val credits = lines.fold(BigDecimal.ZERO) { sum, line -> sum + line.credit.toBigDecimal() }
+                assertEquals(0, debits.compareTo(credits))
+            }
+        } finally {
+            database.close()
+        }
+    }
+
     private fun newInMemoryDatabase(): AccountingDatabase {
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
         return Room.inMemoryDatabaseBuilder(context, AccountingDatabase::class.java)
