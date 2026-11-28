@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [ main, hardening/inventory-accounting-20261123 ]
+    branches: [ main, hardening/inventory-accounting-20261123, ui/approved-blue-theme-only-20261129 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
