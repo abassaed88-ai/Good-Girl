@@ -6753,6 +6753,7 @@ private fun DailySalesScreen(
             }) { Text("اليوم السابق") }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 TextButton(
+                    modifier = Modifier.testTag("daily-sales-selected-date"),
                     onClick = {
                         val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
                         val dialog = android.app.DatePickerDialog(
