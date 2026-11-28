@@ -57,10 +57,12 @@ class PartyStatementPdfExporterTest {
 
         val content = PartyStatementPdfExporter.buildContent(party, entries, 2000L)
 
-        assertTrue(content.contains("الرصيد بعد الحركة: 0 SYP"))
-        assertTrue(content.contains("الرصيد بعد الحركة: 50 SYP"))
-        assertTrue(content.indexOf("فاتورة شراء / زيادة مستحق") <
-            content.indexOf("دفعة مورد / تخفيض المستحق"))
+        val paymentRowIndex = content.indexOf("دفعة مورد / تخفيض المستحق")
+        val invoiceRowIndex = content.indexOf("فاتورة شراء / زيادة مستحق")
+        assertTrue(paymentRowIndex >= 0)
+        assertTrue(invoiceRowIndex >= 0)
+        assertTrue(paymentRowIndex < content.indexOf("الرصيد بعد الحركة: 0 SYP", paymentRowIndex))
+        assertTrue(invoiceRowIndex < content.indexOf("الرصيد بعد الحركة: 50 SYP", invoiceRowIndex))
     }
 
     @Test
