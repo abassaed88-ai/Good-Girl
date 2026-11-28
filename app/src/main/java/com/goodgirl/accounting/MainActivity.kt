@@ -5978,6 +5978,7 @@ private fun DailySalesDraftLineEntity.toPendingLine(
 private fun DailySalesScreen(
     onBack: () -> Unit,
     onOpenFullInvoice: () -> Unit,
+    onOpenSettings: () -> Unit,
     onUnsavedChangesChanged: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -6059,6 +6060,7 @@ private fun DailySalesScreen(
     var expenseExchangeRate by remember { mutableStateOf("1") }
     var expenseMessage by remember { mutableStateOf<String?>(null) }
     var showDailySalesBarcodeScanner by remember { mutableStateOf(false) }
+    var headerMenuExpanded by remember { mutableStateOf(false) }
     var newCustomerName by remember { mutableStateOf("") }
 
     LaunchedEffect(database) {
@@ -6539,6 +6541,9 @@ private fun DailySalesScreen(
     val dayLabel = remember(selectedDay) {
         SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(selectedDay))
     }
+    val weekdayLabel = remember(selectedDay) {
+        SimpleDateFormat("EEEE", Locale("ar")).format(Date(selectedDay))
+    }
     val rows = remember(invoices, invoiceLines, dayBounds, effectiveCostsByLineId, customers, ledgerEntries) {
         invoices.asSequence()
             .filter {
@@ -6660,13 +6665,80 @@ private fun DailySalesScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("العودة إلى لوحة التحكم") }
-        Text(
-            "المبيعات اليومية",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = Ink
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("daily-sales-header"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            androidx.compose.material3.IconButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("daily-sales-back")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "رجوع"
+                )
+            }
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ShoppingCart,
+                    contentDescription = null,
+                    tint = BrandBlue
+                )
+                Text(
+                    "المبيعات اليومية",
+                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 6.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink
+                )
+            }
+            androidx.compose.material3.IconButton(
+                onClick = onBack,
+                modifier = Modifier.testTag("daily-sales-home")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Home,
+                    contentDescription = "الرئيسية"
+                )
+            }
+            Box {
+                androidx.compose.material3.IconButton(
+                    onClick = { headerMenuExpanded = true },
+                    modifier = Modifier.testTag("daily-sales-menu")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Menu,
+                        contentDescription = "القائمة"
+                    )
+                }
+                DropdownMenu(
+                    expanded = headerMenuExpanded,
+                    onDismissRequest = { headerMenuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("فاتورة بيع متعددة المواد") },
+                        onClick = {
+                            headerMenuExpanded = false
+                            onOpenFullInvoice()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("الإعدادات") },
+                        onClick = {
+                            headerMenuExpanded = false
+                            onOpenSettings()
+                        }
+                    )
+                }
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -6702,7 +6774,7 @@ private fun DailySalesScreen(
                         dialog.datePicker.maxDate = System.currentTimeMillis()
                         dialog.show()
                     }
-                ) { Text(dayLabel, color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+                ) { Text("$dayLabel · $weekdayLabel", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                 TextButton(onClick = {
                     selectedDay = Calendar.getInstance().apply {
                         set(Calendar.HOUR_OF_DAY, 0)
