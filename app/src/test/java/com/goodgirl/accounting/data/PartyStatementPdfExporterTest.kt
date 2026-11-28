@@ -24,6 +24,24 @@ class PartyStatementPdfExporterTest {
     }
 
     @Test
+    fun supplierStatementShowsSeparateCurrencyBalancesAndAllocationNotes() {
+        val party = PartyEntity("p3", "مورد تجريبي", "SUPPLIER", createdAt = 500L)
+        val entries = listOf(
+            LedgerEntryEntity("a", "p3", "PAYABLE", "200", "SYP", "1", "PURCHASE_INVOICE", "p1", 1000L, "فاتورة شراء 001"),
+            LedgerEntryEntity("b", "p3", "PAYABLE_PAYMENT", "50", "SYP", "1", "SUPPLIER_PAYMENT", "pay-1", 2000L, "دفعة للمورد\nتوزيع الدفعة على الفواتير: 001: 50 SYP"),
+            LedgerEntryEntity("c", "p3", "PAYABLE", "20", "USD", "15250", "PURCHASE_INVOICE", "p2", 3000L, "فاتورة شراء 002"),
+            LedgerEntryEntity("d", "p3", "PAYABLE_PAYMENT", "5", "USD", "15250", "SUPPLIER_PAYMENT", "pay-2", 4000L, "دفعة جزئية")
+        )
+        val content = PartyStatementPdfExporter.buildContent(party, entries, 5000L)
+
+        assertTrue(content.contains("150 SYP"))
+        assertTrue(content.contains("15 USD"))
+        assertTrue(content.contains("توزيع الدفعة على الفواتير"))
+        assertTrue(content.contains("الرصيد بعد الحركة: 150 SYP"))
+        assertTrue(content.contains("الرصيد بعد الحركة: 15 USD"))
+    }
+
+    @Test
     fun emptySupplierStatementHasHelpfulMessage() {
         val party = PartyEntity("p2", "مورد تجريبي", "SUPPLIER", createdAt = 500L)
         val content = PartyStatementPdfExporter.buildContent(party, emptyList(), 4000L)

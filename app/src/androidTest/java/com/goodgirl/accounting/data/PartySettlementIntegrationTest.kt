@@ -11,6 +11,7 @@ import java.math.BigDecimal
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -335,6 +336,10 @@ class PartySettlementIntegrationTest {
                 exchangeRate = "1",
                 note = "دفعة للمورد"
             )
+            val supplierPaymentStatementEntry = database.ledgerDao().getForParty(supplier.id)
+                .single { it.sourceType == "SUPPLIER_PAYMENT" }
+            assertTrue(supplierPaymentStatementEntry.note.contains("SUPPLIER-PURCHASE-001"))
+            assertTrue(supplierPaymentStatementEntry.note.contains("7 SYP"))
 
             val updatedPurchase = database.invoiceDao().findById(purchase.invoiceId)!!
             assertDecimal("7", updatedPurchase.paid)

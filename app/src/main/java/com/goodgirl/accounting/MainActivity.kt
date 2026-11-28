@@ -588,6 +588,7 @@ private fun GoodGirlApp() {
                 "statement" -> PartyStatementScreen(
                     partyId = statementPartyId.orEmpty(),
                     onBack = { requestNavigation(statementReturnPage) },
+                    onHome = { requestNavigation("dashboard") },
                     onUnsavedChangesChanged = { hasUnsavedChanges = it }
                 )
                 else -> DashboardScreen(
@@ -3543,6 +3544,7 @@ private fun AccountsAndDebtsScreen(
 private fun PartyStatementScreen(
     partyId: String,
     onBack: () -> Unit,
+    onHome: () -> Unit,
     onUnsavedChangesChanged: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -3583,13 +3585,24 @@ private fun PartyStatementScreen(
         }
     }
 
+    fun selectPaymentCurrency(currencyCode: String) {
+        paymentCurrency = currencyCode
+        paymentRate = if (currencyCode == "USD") {
+            context.getSharedPreferences("good_girl_settings", android.content.Context.MODE_PRIVATE)
+                .getString("usd_syp_rate", "1") ?: "1"
+        } else {
+            "1"
+        }
+    }
+
     val statementEntries = remember(entries, party?.kind) {
         val relevantTypes = if (party?.kind == "CUSTOMER") {
             setOf("RECEIVABLE", "RECEIVABLE_PAYMENT")
         } else {
             setOf("PAYABLE", "PAYABLE_PAYMENT")
         }
-        entries.filter { it.entryType in relevantTypes }.sortedBy { it.occurredAt }
+        entries.filter { it.entryType in relevantTypes }
+            .sortedWith(compareBy({ it.occurredAt }, { it.id }))
     }
     val runningRows = remember(statementEntries, party?.kind) {
         val balances = mutableMapOf<String, BigDecimal>()
@@ -3633,13 +3646,50 @@ private fun PartyStatementScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("العودة إلى الحسابات") }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onBack) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "العودة إلى الحسابات",
+                        tint = BrandBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text("العودة إلى الحسابات")
+                }
+            }
+            TextButton(onClick = onHome) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Home,
+                        contentDescription = "الرئيسية",
+                        tint = BrandBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text("الرئيسية")
+                }
+            }
+        }
         Text("كشف الحساب", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
         if (party == null) {
             Text("الحساب غير موجود", color = SoftRed)
         } else {
             Text(party?.name.orEmpty(), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             val balances = PartyBalanceCalculator.calculate(party?.kind.orEmpty(), entries)
+            val availableCurrencies = listOf("SYP", "USD").filter { currency ->
+                (balances[currency] ?: BigDecimal.ZERO).compareTo(BigDecimal.ZERO) > 0
+            }
+            LaunchedEffect(partyId, availableCurrencies, showPaymentForm, party?.currencyCode) {
+                if (showPaymentForm && paymentCurrency !in availableCurrencies) {
+                    val preferredCurrency = party?.currencyCode?.takeIf { it in availableCurrencies }
+                        ?: availableCurrencies.firstOrNull()
+                    if (preferredCurrency != null) selectPaymentCurrency(preferredCurrency)
+                }
+            }
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = CardSurface)) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(if (party?.kind == "CUSTOMER") "المبالغ المستحقة لنا" else "المبالغ المستحقة علينا", color = MutedText, fontSize = 13.sp)
@@ -3666,21 +3716,21 @@ private fun PartyStatementScreen(
             if (statementPdfMessage != null) {
                 Text(statementPdfMessage.orEmpty(), color = if (statementPdfMessage!!.startsWith("تم")) SoftGreen else SoftRed)
             }
-            Button(onClick = {
-                if (showPaymentForm) {
-                    requestClosePaymentForm()
-                } else {
-                    showPaymentForm = true
-                    paymentMessage = ""
-                    if (party?.currencyCode == "SYP") {
-                        paymentCurrency = "SYP"
-                        paymentRate = "1"
-                    } else if (party?.currencyCode == "USD") {
-                        paymentCurrency = "USD"
-                        paymentRate = context.getSharedPreferences("good_girl_settings", android.content.Context.MODE_PRIVATE).getString("usd_syp_rate", "1") ?: "1"
+            Button(
+                onClick = {
+                    if (showPaymentForm) {
+                        requestClosePaymentForm()
+                    } else {
+                        showPaymentForm = true
+                        paymentMessage = ""
+                        val preferredCurrency = party?.currencyCode?.takeIf { it in availableCurrencies }
+                            ?: availableCurrencies.firstOrNull()
+                        if (preferredCurrency != null) selectPaymentCurrency(preferredCurrency)
                     }
-                }
-            }, modifier = Modifier.fillMaxWidth()) {
+                },
+                enabled = !isSavingPayment && (showPaymentForm || availableCurrencies.isNotEmpty()),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(if (party?.kind == "CUSTOMER") "تسجيل تحصيل مستقل" else "تسجيل دفعة مستقلة")
             }
             if (showPaymentForm) {
@@ -3692,10 +3742,64 @@ private fun PartyStatementScreen(
                             { paymentAmount = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("المبلغ") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true
                         )
+                        Text("عملة الدفعة", color = Ink, fontWeight = FontWeight.SemiBold)
+                        if (availableCurrencies.isEmpty()) {
+                            Text("لا يوجد رصيد مستحق يمكن تسديده حالياً.", color = MutedText, fontSize = 12.sp)
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                availableCurrencies.forEach { currency ->
+                                    val selected = paymentCurrency == currency
+                                    Button(
+                                        onClick = { selectPaymentCurrency(currency) },
+                                        enabled = !isSavingPayment,
+                                        modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (selected) BrandBlue else CardSurface,
+                                            contentColor = if (selected) Color.White else Ink
+                                        )
+                                    ) {
+                                        Text(if (currency == "USD") "دولار أمريكي (USD)" else "ليرة سورية (SYP)")
+                                    }
+                                }
+                            }
+                            val selectedBalance = balances[paymentCurrency] ?: BigDecimal.ZERO
+                            Text(
+                                "الرصيد المستحق بهذه العملة: " +
+                                    selectedBalance.stripTrailingZeros().toPlainString() + " " + paymentCurrency,
+                                color = BrandBlue,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                if (party?.kind == "SUPPLIER") {
+                                    "تُخصّص الدفعة لأقدم فواتير الشراء المستحقة أولاً، ثم للرصيد الافتتاحي أو الرصيد غير المرتبط بفاتورة. تسديد المورد يخفض الذمم والصندوق ولا يُسجّل كمصروف تشغيلي."
+                                } else {
+                                    "يُخصّص التحصيل لأقدم فواتير البيع المستحقة أولاً، ثم للرصيد الافتتاحي أو الرصيد غير المرتبط بفاتورة."
+                                },
+                                color = MutedText,
+                                fontSize = 12.sp
+                            )
+                        }
+                        if (paymentCurrency == "USD") {
+                            OutlinedTextField(
+                                paymentRate,
+                                { paymentRate = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("سعر صرف الدولار وقت الحركة") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true
+                            )
+                        } else {
+                            Text("سعر الصرف المعتمد لليرة السورية: 1", color = MutedText, fontSize = 12.sp)
+                        }
                         OutlinedTextField(
-                            paymentCurrency,
+                            paymentNote,
                             {
                                 paymentCurrency = it.uppercase()
                                 paymentRate = when (paymentCurrency) {
@@ -3707,13 +3811,6 @@ private fun PartyStatementScreen(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("العملة (SYP أو USD)") },
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            paymentRate,
-                            { paymentRate = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("سعر الصرف وقت الحركة") },
                             singleLine = true
                         )
                         OutlinedTextField(
@@ -3750,7 +3847,7 @@ private fun PartyStatementScreen(
                                     }
                                 }
                             },
-                            enabled = !isSavingPayment,
+                            enabled = !isSavingPayment && paymentCurrency in availableCurrencies,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(if (isSavingPayment) "جارٍ الحفظ..." else "تأكيد الحركة")

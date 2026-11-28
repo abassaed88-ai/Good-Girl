@@ -41,6 +41,8 @@ class PartyInvoiceAllocationRulesTest {
         )
 
         assertEquals(2, result.updatedInvoices.size)
+        assertEquals(listOf("older", "newer"), result.allocations.map { it.invoiceNumber })
+        assertEquals(listOf("50", "20"), result.allocations.map { it.amount.stripTrailingZeros().toPlainString() })
         assertEquals("60", result.updatedInvoices[0].paid)
         assertEquals("0", result.updatedInvoices[0].remaining)
         assertEquals("20", result.updatedInvoices[1].paid)
@@ -60,6 +62,8 @@ class PartyInvoiceAllocationRulesTest {
 
         assertEquals("25", result.updatedInvoices.single().paid)
         assertEquals("0", result.updatedInvoices.single().remaining)
+        assertEquals("invoice-1", result.allocations.single().invoiceNumber)
+        assertEquals(0, result.allocations.single().amount.compareTo(BigDecimal("25")))
         assertEquals(0, result.unallocatedAmount.compareTo(BigDecimal("15")))
     }
 

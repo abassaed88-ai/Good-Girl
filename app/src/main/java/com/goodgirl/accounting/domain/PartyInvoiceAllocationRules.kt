@@ -3,10 +3,17 @@ package com.goodgirl.accounting.domain
 import com.goodgirl.accounting.data.local.InvoiceEntity
 import java.math.BigDecimal
 
+data class PartyInvoiceAllocationLine(
+    val invoiceId: String,
+    val invoiceNumber: String,
+    val amount: BigDecimal
+)
+
 data class PartyInvoiceAllocationResult(
     val updatedInvoices: List<InvoiceEntity>,
     val allocatedAmount: BigDecimal,
-    val unallocatedAmount: BigDecimal
+    val unallocatedAmount: BigDecimal,
+    val allocations: List<PartyInvoiceAllocationLine>
 )
 
 /**
@@ -21,6 +28,7 @@ object PartyInvoiceAllocationRules {
         require(amount > BigDecimal.ZERO) { "مبلغ التوزيع يجب أن يكون أكبر من صفر" }
         var remainingToAllocate = amount
         var allocated = BigDecimal.ZERO
+        val allocations = mutableListOf<PartyInvoiceAllocationLine>()
 
         val updated = invoices
             .filter { it.status == "POSTED" }
@@ -38,6 +46,11 @@ object PartyInvoiceAllocationRules {
                 }
 
                 val applied = invoiceRemaining.min(remainingToAllocate)
+                allocations += PartyInvoiceAllocationLine(
+                    invoiceId = invoice.id,
+                    invoiceNumber = invoice.invoiceNumber,
+                    amount = applied
+                )
                 val newPaid = invoice.paid.toBigDecimal().add(applied)
                 val newRemaining = invoiceRemaining.subtract(applied)
                 remainingToAllocate = remainingToAllocate.subtract(applied)
@@ -52,7 +65,8 @@ object PartyInvoiceAllocationRules {
         return PartyInvoiceAllocationResult(
             updatedInvoices = updated,
             allocatedAmount = allocated,
-            unallocatedAmount = remainingToAllocate
+            unallocatedAmount = remainingToAllocate,
+            allocations = allocations
         )
     }
 }

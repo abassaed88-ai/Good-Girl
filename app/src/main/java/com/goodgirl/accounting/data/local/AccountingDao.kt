@@ -244,10 +244,10 @@ interface LedgerDao {
     @Query("SELECT * FROM ledger_entries ORDER BY occurredAt DESC")
     fun observeAll(): Flow<List<LedgerEntryEntity>>
 
-    @Query("SELECT * FROM ledger_entries WHERE partyId = :partyId ORDER BY occurredAt DESC")
+    @Query("SELECT * FROM ledger_entries WHERE partyId = :partyId ORDER BY occurredAt DESC, id DESC")
     fun observeForParty(partyId: String): Flow<List<LedgerEntryEntity>>
 
-    @Query("SELECT * FROM ledger_entries WHERE partyId = :partyId ORDER BY occurredAt DESC")
+    @Query("SELECT * FROM ledger_entries WHERE partyId = :partyId ORDER BY occurredAt DESC, id DESC")
     suspend fun getForParty(partyId: String): List<LedgerEntryEntity>
 
     @Query("SELECT * FROM ledger_entries WHERE id = :id LIMIT 1")
