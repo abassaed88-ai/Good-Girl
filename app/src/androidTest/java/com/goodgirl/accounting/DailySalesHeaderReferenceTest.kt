@@ -1,0 +1,79 @@
+package com.goodgirl.accounting
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class DailySalesHeaderReferenceTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun dailySalesHeaderShowsApprovedNavigationAndDateControls() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-header")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-header-title").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-back").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-home").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-menu").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-selected-date")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun dailySalesHeaderMenuOpensSettingsAndFullInvoiceActions() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-menu")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("daily-sales-menu").performClick()
+        composeRule.onNodeWithText("فاتورة بيع متعددة المواد").assertIsDisplayed()
+        composeRule.onNodeWithText("الإعدادات").assertIsDisplayed()
+    }
+
+    @Test
+    fun dailySalesHomeIconReturnsToDashboard() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-home")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("daily-sales-home")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("Good Girl")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
+    }
+}
