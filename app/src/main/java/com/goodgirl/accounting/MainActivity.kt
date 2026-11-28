@@ -3800,21 +3800,6 @@ private fun PartyStatementScreen(
                         }
                         OutlinedTextField(
                             paymentNote,
-                            {
-                                paymentCurrency = it.uppercase()
-                                paymentRate = when (paymentCurrency) {
-                                    "SYP" -> "1"
-                                    "USD" -> context.getSharedPreferences("good_girl_settings", android.content.Context.MODE_PRIVATE)
-                                        .getString("usd_syp_rate", "1") ?: "1"
-                                    else -> paymentRate
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("العملة (SYP أو USD)") },
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            paymentNote,
                             { paymentNote = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("البيان / الملاحظة") },
