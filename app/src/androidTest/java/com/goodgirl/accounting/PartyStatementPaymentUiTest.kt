@@ -1,6 +1,5 @@
 package com.goodgirl.accounting
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -72,7 +71,10 @@ class PartyStatementPaymentUiTest {
                 .performClick()
 
             composeRule.onNodeWithText("دولار أمريكي (USD)").assertIsDisplayed()
-            composeRule.onNodeWithText("ليرة سورية (SYP)").assertDoesNotExist()
+            assertTrue(
+                composeRule.onAllNodesWithText("ليرة سورية (SYP)")
+                    .fetchSemanticsNodes().isEmpty()
+            )
             composeRule.onNodeWithTag("party-payment-exchange-rate").assertIsDisplayed()
 
             composeRule.onNodeWithTag("party-payment-amount")
