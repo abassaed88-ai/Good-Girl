@@ -3594,6 +3594,7 @@ private fun AccountsAndDebtsScreen(
                         balances.forEach { (currency, amount) ->
                             Text(
                                 amount.stripTrailingZeros().toPlainString() + " " + currency,
+                                modifier = Modifier.testTag("accounts-customer-balance-\${party.id}-$currency"),
                                 color = BrandBlue,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
@@ -3803,7 +3804,13 @@ private fun PartyStatementScreen(
                         Text("لا يوجد رصيد مستحق", color = SoftGreen, fontWeight = FontWeight.Bold)
                     } else {
                         balances.forEach { (currency, amount) ->
-                            Text(amount.stripTrailingZeros().toPlainString() + " " + currency, color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(
+                                amount.stripTrailingZeros().toPlainString() + " " + currency,
+                                modifier = Modifier.testTag("party-statement-balance-$currency"),
+                                color = BrandBlue,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
                         }
                     }
                 }
