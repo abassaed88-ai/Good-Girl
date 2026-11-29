@@ -1,5 +1,7 @@
 package com.goodgirl.accounting
 
+import android.content.ClipData
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,11 +34,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BusinessCenter
 import androidx.compose.material.icons.filled.Inventory
@@ -109,6 +115,8 @@ import com.goodgirl.accounting.data.local.DailySalesDraftEntity
 import com.goodgirl.accounting.data.local.DailySalesDraftLineEntity
 import com.goodgirl.accounting.data.local.DailySalesDraftExpenseEntity
 import com.goodgirl.accounting.data.FinancialReportPdfExporter
+import com.goodgirl.accounting.data.DailySalesReportPdfExporter
+import com.goodgirl.accounting.data.DailySalesReportPdfRow
 import com.goodgirl.accounting.data.GeneralLedgerStatementsPdfExporter
 import com.goodgirl.accounting.data.PartyRepository
 import com.goodgirl.accounting.data.PartyPaymentRepository
@@ -286,6 +294,7 @@ private fun GoodGirlApp() {
         }
     }
     var activePage by remember { mutableStateOf("dashboard") }
+    var showCalculator by remember { mutableStateOf(false) }
     var statementPartyId by remember { mutableStateOf<String?>(null) }
     var statementReturnPage by remember { mutableStateOf("parties") }
     var journalReturnPage by remember { mutableStateOf("journal_book") }
@@ -321,6 +330,13 @@ private fun GoodGirlApp() {
         productsReturnPage = productsReturnPage,
         categoriesReturnPage = categoriesReturnPage
     )
+    val selectedBottomSection = when (activePage) {
+        "daily_sales", "pos", "sales", "purchases" -> "daily_sales"
+        "products", "categories", "product_units", "stock_history" -> "products"
+        "accounts", "parties", "statement", "cash" -> "accounts"
+        "reports" -> "reports"
+        else -> ""
+    }
     BackHandler(enabled = activePage != "dashboard") {
         requestNavigation(backTargetPage)
     }
@@ -363,7 +379,7 @@ private fun GoodGirlApp() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = if (activePage == "dashboard") 0.dp else 68.dp)
+                        .padding(bottom = 80.dp)
                 ) {
                     when (activePage) {
                 "cash" -> CashManagementScreen(
@@ -562,47 +578,66 @@ private fun GoodGirlApp() {
                 )
                     }
             }
-            if (activePage != "dashboard") {
-                TextButton(
+            NavigationBar(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .testTag("app-bottom-navigation"),
+                containerColor = CardSurface,
+                contentColor = Ink,
+                tonalElevation = 6.dp
+            ) {
+                NavigationBarItem(
+                    selected = activePage == "dashboard",
                     onClick = { requestNavigation("dashboard") },
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(12.dp)
-                        .background(BrandBlue, RoundedCornerShape(24.dp))
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Home,
-                            contentDescription = "الرئيسية",
-                            tint = BrandOnPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text("الرئيسية", color = BrandOnPrimary, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-                TextButton(
+                    icon = { Icon(Icons.Filled.Home, contentDescription = "الرئيسية") },
+                    label = { Text("الرئيسية", fontSize = 10.sp) }
+                )
+                NavigationBarItem(
+                    selected = selectedBottomSection == "daily_sales",
+                    onClick = { requestNavigation("daily_sales") },
+                    icon = { Icon(Icons.Filled.ShoppingCart, contentDescription = "المبيعات") },
+                    label = { Text("المبيعات", fontSize = 10.sp) }
+                )
+                NavigationBarItem(
+                    selected = selectedBottomSection == "products",
+                    onClick = { requestNavigation("products") },
+                    icon = { Icon(Icons.Filled.Inventory, contentDescription = "المخزون") },
+                    label = { Text("المخزون", fontSize = 10.sp) }
+                )
+                NavigationBarItem(
+                    selected = selectedBottomSection == "accounts",
+                    onClick = { requestNavigation("accounts") },
+                    icon = { Icon(Icons.Filled.AccountBalance, contentDescription = "الحسابات") },
+                    label = { Text("الحسابات", fontSize = 10.sp) }
+                )
+                NavigationBarItem(
+                    selected = selectedBottomSection == "reports",
+                    onClick = { requestNavigation("reports") },
+                    icon = { Icon(Icons.Filled.TrendingUp, contentDescription = "التقارير") },
+                    label = { Text("التقارير", fontSize = 10.sp) }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    enabled = activePage != "dashboard",
                     onClick = { requestNavigation(backTargetPage) },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(12.dp)
-                        .background(BrandBlue, RoundedCornerShape(24.dp))
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "رجوع",
-                            tint = BrandOnPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text("رجوع", color = BrandOnPrimary, fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                    icon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع") },
+                    label = { Text("رجوع", fontSize = 10.sp) }
+                )
+            }
+            FloatingActionButton(
+                onClick = { showCalculator = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 88.dp)
+                    .testTag("calculator-fab"),
+                containerColor = BrandBlue,
+                contentColor = BrandOnPrimary
+            ) {
+                Icon(Icons.Filled.Calculate, contentDescription = "الحاسبة")
+            }
+            if (showCalculator) {
+                QuickCalculatorDialog(onDismiss = { showCalculator = false })
             }
             if (showUnsavedChangesDialog) {
                 AlertDialog(
@@ -643,6 +678,147 @@ private fun GoodGirlApp() {
         }
     }
     }
+}
+
+@Composable
+private fun QuickCalculatorDialog(onDismiss: () -> Unit) {
+    var display by remember { mutableStateOf("0") }
+    var storedOperand by remember { mutableStateOf<String?>(null) }
+    var pendingOperator by remember { mutableStateOf<String?>(null) }
+    var replaceDisplayOnInput by remember { mutableStateOf(false) }
+
+    fun clearAll() {
+        display = "0"
+        storedOperand = null
+        pendingOperator = null
+        replaceDisplayOnInput = false
+    }
+
+    fun evaluatePending() {
+        val left = storedOperand ?: return
+        val operator = pendingOperator ?: return
+        try {
+            display = com.goodgirl.accounting.domain.SimpleCalculatorRules.evaluate(
+                left = left,
+                operator = operator,
+                right = display
+            )
+        } catch (_: Exception) {
+            display = "خطأ"
+        }
+        storedOperand = null
+        pendingOperator = null
+        replaceDisplayOnInput = true
+    }
+
+    fun handleKey(key: String) {
+        when (key) {
+            "C" -> clearAll()
+            "⌫" -> {
+                display = if (replaceDisplayOnInput || display.length <= 1) {
+                    "0"
+                } else {
+                    display.dropLast(1).ifBlank { "0" }
+                }
+                replaceDisplayOnInput = false
+            }
+            "±" -> {
+                if (display != "0" && display != "خطأ") {
+                    display = if (display.startsWith("-")) display.drop(1) else "-$display"
+                }
+            }
+            "." -> {
+                display = when {
+                    replaceDisplayOnInput || display == "خطأ" -> "0."
+                    display.contains(".") -> display
+                    else -> display + "."
+                }
+                replaceDisplayOnInput = false
+            }
+            "=" -> evaluatePending()
+            "+", "−", "×", "÷" -> {
+                if (storedOperand != null && pendingOperator != null && !replaceDisplayOnInput) {
+                    evaluatePending()
+                }
+                if (display != "خطأ") {
+                    storedOperand = display
+                    pendingOperator = key
+                    replaceDisplayOnInput = true
+                }
+            }
+            else -> {
+                if (key.length == 1 && key[0].isDigit()) {
+                    display = when {
+                        replaceDisplayOnInput || display == "خطأ" -> key
+                        display == "0" -> key
+                        display.length < 16 -> display + key
+                        else -> display
+                    }
+                    replaceDisplayOnInput = false
+                }
+            }
+        }
+    }
+
+    val keyRows = listOf(
+        listOf("C", "⌫", "±", "÷"),
+        listOf("7", "8", "9", "×"),
+        listOf("4", "5", "6", "−"),
+        listOf("1", "2", "3", "+"),
+        listOf("0", ".", "=")
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("الحاسبة السريعة") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().testTag("calculator-display"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        display,
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        textAlign = TextAlign.End,
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Ink,
+                        maxLines = 1
+                    )
+                }
+                keyRows.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row.forEach { key ->
+                            Button(
+                                onClick = { handleKey(key) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("calculator-key-$key"),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                            ) {
+                                Text(key, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        if (row.size == 3) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("إغلاق") }
+        }
+    )
 }
 
 /**
@@ -5978,6 +6154,8 @@ private fun DailySalesScreen(
     var postedSalesSearchQuery by remember { mutableStateOf("") }
     var showDailyReport by remember { mutableStateOf(false) }
     var selectedDailySaleDetails by remember { mutableStateOf<DailySaleRow?>(null) }
+    var isExportingDailyReportPdf by remember { mutableStateOf(false) }
+    var dailyReportPdfMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(database) {
         try {
@@ -6592,6 +6770,70 @@ private fun DailySalesScreen(
                     total.add(entry.amount.toBigDecimal())
                 }
             }
+    }
+
+    val dailyReportPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                isExportingDailyReportPdf = true
+                dailyReportPdfMessage = null
+                var saved = false
+                try {
+                    val summaryRowIndices = dailySalesInvoiceSummaryRowIndices(rows.map { it.invoiceId })
+                    val reportRows = rows.mapIndexed { index, row ->
+                        DailySalesReportPdfRow(
+                            invoiceNumber = row.invoiceNumber,
+                            issuedAt = row.issuedAt,
+                            productName = row.productName,
+                            productCode = row.productCode,
+                            quantity = row.quantity,
+                            unitName = row.unitName,
+                            netSales = row.netSales,
+                            profit = row.profit,
+                            currencyCode = row.currencyCode,
+                            customerName = row.customerName,
+                            remaining = row.remaining,
+                            expenses = if (index in summaryRowIndices) row.expenses else "—",
+                            note = row.note
+                        )
+                    }
+                    DailySalesReportPdfExporter.write(
+                        context = context,
+                        destination = uri,
+                        dayLabel = dayLabel,
+                        weekdayLabel = weekdayLabel,
+                        operationCount = operationCount,
+                        salesTotals = salesTotals,
+                        profitTotals = profitTotals,
+                        expenseTotals = expenseTotals,
+                        rows = reportRows
+                    )
+                    saved = true
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newUri(context.contentResolver, "Good Girl PDF", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(
+                        Intent.createChooser(shareIntent, "مشاركة تقرير المبيعات اليومية")
+                    )
+                    dailyReportPdfMessage = "تم حفظ التقرير وفتح قائمة المشاركة."
+                } catch (error: Exception) {
+                    dailyReportPdfMessage = if (saved) {
+                        "تم حفظ ملف PDF، لكن تعذّر فتح المشاركة: " + (error.message ?: "خطأ غير معروف")
+                    } else {
+                        error.message ?: "تعذر إنشاء تقرير PDF"
+                    }
+                } finally {
+                    isExportingDailyReportPdf = false
+                }
+            }
+        } else {
+            dailyReportPdfMessage = "تم إلغاء حفظ التقرير."
+        }
     }
 
     Column(
@@ -7347,10 +7589,29 @@ private fun DailySalesScreen(
                     Text("إجمالي الأرباح: ${formatCurrencyTotals(profitTotals)}")
                     Text("إجمالي المصروفات: ${formatCurrencyTotals(expenseTotals)}")
                     Text("تظل كل عملة منفصلة في العرض.")
+                    dailyReportPdfMessage?.let {
+                        Text(
+                            it,
+                            color = if (it.startsWith("تم")) SoftGreen else SoftRed,
+                            fontSize = 11.sp
+                        )
+                    }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDailyReport = false }) { Text("إغلاق") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        modifier = Modifier.testTag("daily-sales-report-pdf"),
+                        enabled = !isExportingDailyReportPdf,
+                        onClick = {
+                            val dateSuffix = dayLabel.replace("/", "")
+                            dailyReportPdfLauncher.launch("GoodGirl_DailySales_" + dateSuffix + ".pdf")
+                        }
+                    ) {
+                        Text(if (isExportingDailyReportPdf) "جارٍ تجهيز PDF..." else "حفظ ومشاركة PDF")
+                    }
+                    TextButton(onClick = { showDailyReport = false }) { Text("إغلاق") }
+                }
             }
         )
     }
