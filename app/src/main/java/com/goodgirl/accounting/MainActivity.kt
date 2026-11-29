@@ -5812,6 +5812,7 @@ private data class DailySaleRow(
     val invoiceNumber: String,
     val issuedAt: Long,
     val productName: String,
+    val productCode: String,
     val quantity: String,
     val unitName: String,
     val unitPrice: String,
@@ -6494,6 +6495,7 @@ private fun DailySalesScreen(
                         invoiceNumber = invoice.invoiceNumber,
                         issuedAt = invoice.issuedAt,
                         productName = line.productNameSnapshot,
+                        productCode = products.firstOrNull { it.id == line.productId }?.sku.orEmpty(),
                         quantity = line.quantity,
                         unitName = line.unitSnapshot,
                         unitPrice = line.unitPriceSnapshot,
@@ -6513,7 +6515,9 @@ private fun DailySalesScreen(
     val filteredRows = remember(rows, postedSalesSearchQuery) {
         val query = postedSalesSearchQuery.trim()
         if (query.isBlank()) rows else rows.filter { row ->
-            row.productName.contains(query, ignoreCase = true) || row.invoiceNumber.contains(query, ignoreCase = true)
+            row.productName.contains(query, ignoreCase = true) ||
+                row.productCode.contains(query, ignoreCase = true) ||
+                row.invoiceNumber.contains(query, ignoreCase = true)
         }
     }
     val salesTotals = remember(rows) {
@@ -7262,6 +7266,7 @@ private fun DailySalesScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("الفاتورة: ${sale.invoiceNumber}")
                     Text("المادة: ${sale.productName}")
+                    Text("كود المادة: ${sale.productCode.ifBlank { "—" }}")
                     Text("الكمية: ${sale.quantity} ${sale.unitName}")
                     Text("المبيع: ${sale.netSales} ${sale.currencyCode}")
                     Text("الربح: ${sale.profit} ${sale.currencyCode}")
