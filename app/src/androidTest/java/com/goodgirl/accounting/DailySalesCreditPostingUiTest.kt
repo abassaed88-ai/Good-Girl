@@ -44,7 +44,7 @@ class DailySalesCreditPostingUiTest {
         val productId = "credit-ui-product-$suffix"
         val customerName = "عميل اختبار آجل $suffix"
         val productName = "مادة اختبار آجل $suffix"
-        val customerId: String
+        var customerId = ""
         var invoiceNumber = ""
 
         try {
@@ -191,7 +191,7 @@ class DailySalesCreditPostingUiTest {
                     val sql = database.openHelper.writableDatabase
                     sql.execSQL(
                         "DELETE FROM ledger_entries WHERE partyId = ?",
-                        arrayOf(if (::customerId.isInitialized) customerId else "")
+                        arrayOf(customerId)
                     )
                     sql.execSQL(
                         "DELETE FROM parties WHERE id = ?",
