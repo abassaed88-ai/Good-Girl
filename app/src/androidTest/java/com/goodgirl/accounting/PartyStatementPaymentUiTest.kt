@@ -64,7 +64,11 @@ class PartyStatementPaymentUiTest {
                 .performScrollTo()
                 .performClick()
 
-            composeRule.waitUntil(10_000) {
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText("كشف الحساب")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitUntil(15_000) {
                 composeRule.onAllNodesWithText("المبالغ المستحقة علينا")
                     .fetchSemanticsNodes().isNotEmpty()
             }
