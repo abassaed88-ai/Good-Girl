@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [ main, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129 ]
+    branches: [ main, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129, feature/daily-sales-empty-ledger-20261129 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:

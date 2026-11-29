@@ -6758,19 +6758,7 @@ private fun DailySalesScreen(
             fontWeight = FontWeight.Bold,
             color = Ink
         )
-        if (filteredRows.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = CardSurface)
-            ) {
-                Text(
-                    "لا توجد مبيعات مرحلة في هذا اليوم.",
-                    modifier = Modifier.padding(18.dp),
-                    color = MutedText
-                )
-            }
-        } else {
-            Card(
+        Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = CardSurface)
@@ -6785,6 +6773,7 @@ private fun DailySalesScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .testTag("daily-sales-table-header")
                                 .background(Color(0xFF168F91))
                                 .padding(vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -6798,6 +6787,23 @@ private fun DailySalesScreen(
                             Text("مصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("ملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
                             Text("إجراء", modifier = Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                        }
+                        if (filteredRows.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("daily-sales-empty-row")
+                                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (rows.isEmpty()) "لا توجد مبيعات مرحلة في هذا اليوم."
+                                    else "لا توجد نتائج تطابق البحث.",
+                                    modifier = Modifier.testTag("daily-sales-empty-message"),
+                                    color = MutedText,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                         filteredRows.forEachIndexed { index, row ->
                             Row(
@@ -6920,12 +6926,11 @@ private fun DailySalesScreen(
                     }
                 }
             }
-            Text(
-                "اسحب الجدول أفقياً لرؤية الأعمدة الثمانية. تظهر مصروفات كل سطر في عمودها، ويُعرض مجموعها في نهاية الجدول حسب العملة.",
-                color = MutedText,
-                fontSize = 11.sp
-            )
-        }
+        Text(
+            "اسحب الجدول أفقياً لرؤية الأعمدة الثمانية. تظهر مصروفات كل سطر في عمودها، ويُعرض مجموعها في نهاية الجدول حسب العملة.",
+            color = MutedText,
+            fontSize = 11.sp
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -100,4 +101,28 @@ class DailySalesHeaderReferenceTest {
         }
         composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
     }
+    @Test
+    fun emptyDailySalesResultsKeepTheApprovedTableHeaderVisible() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-posted-search")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("daily-sales-posted-search")
+            .performTextInput("NO_MATCHING_DAILY_SALES_983245")
+
+        composeRule.onNodeWithTag("daily-sales-table-header")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-empty-message")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("لا توجد نتائج تطابق البحث.")
+            .assertIsDisplayed()
+    }
+
 }
