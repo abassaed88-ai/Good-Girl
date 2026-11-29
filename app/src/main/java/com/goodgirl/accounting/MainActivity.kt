@@ -7389,6 +7389,8 @@ private fun DailySalesScreen(
                                         text = { Text("بيع نقدي دون حساب عميل") },
                                         onClick = {
                                             selectedPartyId = null
+                                            paidAmount = ""
+                                            paidAmountTouched = false
                                             inlinePartyMenuExpanded = false
                                         }
                                     )
@@ -7397,6 +7399,10 @@ private fun DailySalesScreen(
                                             text = { Text(customer.name) },
                                             onClick = {
                                                 selectedPartyId = customer.id
+                                                if (!paidAmountTouched) {
+                                                    paidAmount = "0"
+                                                    paidAmountTouched = true
+                                                }
                                                 inlinePartyMenuExpanded = false
                                             }
                                         )
