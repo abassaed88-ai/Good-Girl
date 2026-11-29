@@ -80,7 +80,7 @@ class PartyStatementPaymentUiTest {
                         composeRule.onAllNodesWithTag("party-statement-navigation-blocked")
                             .fetchSemanticsNodes().isNotEmpty()
                 }
-            } catch (failure: Exception) {
+            } catch (failure: Throwable) {
                 val tree = dumpSemanticsTree(
                     composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
                 )
