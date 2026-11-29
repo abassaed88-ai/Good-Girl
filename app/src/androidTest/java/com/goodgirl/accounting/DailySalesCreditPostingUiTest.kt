@@ -195,7 +195,7 @@ class DailySalesCreditPostingUiTest {
                     )
                     sql.execSQL(
                         "DELETE FROM parties WHERE id = ?",
-                        arrayOf(if (::customerId.isInitialized) customerId else "")
+                        arrayOf(customerId)
                     )
                 }
             }
