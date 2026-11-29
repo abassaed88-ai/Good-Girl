@@ -6894,7 +6894,7 @@ private fun DailySalesScreen(
                                     )
                                 }
                                 Text(
-                                    row.expenses,
+                                    if (isInvoiceSummaryRow) row.expenses else "—",
                                     modifier = Modifier.width(90.dp).padding(horizontal = 4.dp),
                                     color = MutedText,
                                     fontSize = 10.sp,
