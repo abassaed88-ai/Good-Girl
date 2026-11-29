@@ -110,3 +110,21 @@ The newly generated preview image shown in the conversation on 2026-11-29 is des
 - This benchmark must be compared against a real app screenshot before APK release. Automated tests alone are not visual acceptance; capture/inspect representative screen dimensions, table layout, RTL alignment, spacing, overflow, and scroll behavior.
 
 This is a visual acceptance benchmark only and does not claim implementation or acceptance.
+
+
+## 16. User-provided daily sales ledger screenshot — definitive visual reference (2026-11-29)
+
+The screenshot newly provided by the user in this conversation is the definitive visual target for the Daily Sales screen. Use that screenshot—not prior generated illustrations—as the visual comparison reference. Preserve the spreadsheet ledger and the compact landscape/table-oriented structure shown, adapting to the device viewport without replacing the grid with cards.
+
+- Top teal/green gradient header bar: back arrow at far left; date/calendar and weekday; centered Arabic title "المبيعات اليومية" with cart icon; home icon and hamburger/menu at right.
+- Ledger table directly below the header. RTL column arrangement shown: sequence number; material name; quantity/unit; sale amount; profit; customer (cash/credit); expenses; notes. Distinct turquoise header row, clear borders, white/light alternating body rows, readable bold Arabic text and consistent row heights.
+- Material cell and quantity/unit cell show selection affordances. Selected material cell may be highlighted. Quantity/unit can expose unit-choice affordance.
+- Beneath the ledger, a material-selection/search panel on the right: barcode scan action, name search field, selectable materials list with small product icons.
+- Quantity/unit panel in the center: item quantity with +/- controls and unit selection buttons (e.g. piece, carton, gram, milliliter; unit options must reflect the selected product's configured units rather than hard-coded sample values).
+- Sale-price panel on the left: currency selector (e.g. Syrian pound/USD), price field, confirm/cancel actions.
+- Summary strip below input panels: totals for sales, profits, expenses, and operation count, with currency-aware values and separators.
+- Large "إضافة سطر" action near bottom left, and a floating calculator shortcut near bottom right. Retain the app's approved home/back navigation affordances.
+- Light palette in the screenshot: teal/green header and primary controls; icy light-blue/lavender-gray background; white panels and cells; mint summary strip; strong readable contrast. Apply the approved navy/turquoise equivalent in dark mode.
+- Screenshot is a visual acceptance benchmark: before APK release, inspect actual rendered screenshots and compare these specific components, column ordering, hierarchy, sizing, RTL, spacing, and responsive/scroll behavior. Passing automated tests is not visual acceptance.
+
+This reference supersedes the earlier illustrative description in section 15 where the details differ. Functional requirements in other approved sections remain in force.
