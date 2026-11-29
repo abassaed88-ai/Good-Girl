@@ -41,6 +41,23 @@ class DailySalesHeaderReferenceTest {
     }
 
     @Test
+    fun dailySalesIntegratedActionsShowSearchAndDailyReport() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-actions")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("daily-sales-new-sale").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-posted-search").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-report").performClick()
+        composeRule.onNodeWithText("تقرير المبيعات اليومية").assertIsDisplayed()
+        composeRule.onNodeWithText("إغلاق").performClick()
+    }
+
+    @Test
     fun dailySalesHeaderMenuOpensSettingsAndFullInvoiceActions() {
         composeRule.onNodeWithText("المبيعات اليومية")
             .performScrollTo()
