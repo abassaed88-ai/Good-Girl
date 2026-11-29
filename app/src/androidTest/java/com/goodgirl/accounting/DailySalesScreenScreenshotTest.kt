@@ -47,7 +47,7 @@ class DailySalesScreenScreenshotTest {
         composeRule.waitForIdle()
         val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val directory = context.getExternalFilesDir(null) ?: context.filesDir
+        val directory = context.filesDir
         assertTrue("Screenshot directory must be available", directory.exists() || directory.mkdirs())
 
         val output = File(directory, fileName)
