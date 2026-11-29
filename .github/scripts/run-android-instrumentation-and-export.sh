@@ -8,12 +8,18 @@ set +e
 gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
   -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.DailySalesReviewConfirmationTest
 daily_sales_test_status=$?
+mkdir -p app/build/reports/focused-ui-tests/daily-sales
+cp -R app/build/outputs/androidTest-results/connected/debug/. app/build/reports/focused-ui-tests/daily-sales/ 2>/dev/null || true
+cp -R app/build/reports/androidTests/connected/debug/. app/build/reports/focused-ui-tests/daily-sales/ 2>/dev/null || true
 
 # Run the second focused class even when the first one fails so both
 # regression results are available in the same CI attempt.
 gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
   -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.PartyStatementPaymentUiTest
 party_statement_test_status=$?
+mkdir -p app/build/reports/focused-ui-tests/supplier-statement
+cp -R app/build/outputs/androidTest-results/connected/debug/. app/build/reports/focused-ui-tests/supplier-statement/ 2>/dev/null || true
+cp -R app/build/reports/androidTests/connected/debug/. app/build/reports/focused-ui-tests/supplier-statement/ 2>/dev/null || true
 
 if [ "$daily_sales_test_status" -ne 0 ] || [ "$party_statement_test_status" -ne 0 ]; then
   echo "::error::Focused Android UI tests failed (daily sales=$daily_sales_test_status, supplier statement=$party_statement_test_status)"
