@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -5972,6 +5973,7 @@ private fun DailySalesScreen(
     var newCustomerName by remember { mutableStateOf("") }
     var postedSalesSearchQuery by remember { mutableStateOf("") }
     var showDailyReport by remember { mutableStateOf(false) }
+    var selectedDailySaleDetails by remember { mutableStateOf<DailySaleRow?>(null) }
 
     LaunchedEffect(database) {
         try {
@@ -7108,7 +7110,7 @@ private fun DailySalesScreen(
                         .horizontalScroll(rememberScrollState())
                         .padding(bottom = 4.dp)
                 ) {
-                    Column(modifier = Modifier.width(960.dp)) {
+                    Column(modifier = Modifier.width(1040.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -7124,6 +7126,7 @@ private fun DailySalesScreen(
                             Text("العميل (دائن لأجل)", modifier = Modifier.width(140.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("مصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("ملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
+                            Text("إجراء", modifier = Modifier.width(80.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
                         }
                         filteredRows.forEachIndexed { index, row ->
                             Row(
@@ -7202,6 +7205,10 @@ private fun DailySalesScreen(
                                     fontSize = 10.sp,
                                     maxLines = 3
                                 )
+                                TextButton(
+                                    onClick = { selectedDailySaleDetails = row },
+                                    modifier = Modifier.width(80.dp).testTag("daily-sales-row-details")
+                                ) { Text("عرض") }
                             }
                             if (index < filteredRows.lastIndex) {
                                 androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -7229,6 +7236,7 @@ private fun DailySalesScreen(
                                 textAlign = TextAlign.Center
                             )
                             Text("عدد السطور: " + rows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
+                            Text("—", modifier = Modifier.width(80.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -7243,6 +7251,29 @@ private fun DailySalesScreen(
             "كل مبيعة تُحفظ كفاتورة بيع عادية من سطر واحد؛ لذلك تُحدّث المخزون وكشف الحساب والصندوق والتقارير من مصدر واحد دون تكرار.",
             color = MutedText,
             fontSize = 12.sp
+        )
+    }
+
+    selectedDailySaleDetails?.let { sale ->
+        AlertDialog(
+            onDismissRequest = { selectedDailySaleDetails = null },
+            title = { Text("تفاصيل عملية البيع") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("الفاتورة: ${sale.invoiceNumber}")
+                    Text("المادة: ${sale.productName}")
+                    Text("الكمية: ${sale.quantity} ${sale.unitName}")
+                    Text("المبيع: ${sale.netSales} ${sale.currencyCode}")
+                    Text("الربح: ${sale.profit} ${sale.currencyCode}")
+                    Text("العميل: ${sale.customerName}")
+                    Text("المصروفات: ${sale.expenses}")
+                    Text("الملاحظات: ${sale.note.ifBlank { "—" }}")
+                    Text("الوقت: ${SimpleDateFormat("HH:mm", Locale.US).format(Date(sale.issuedAt))}")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedDailySaleDetails = null }) { Text("إغلاق") }
+            }
         )
     }
 
