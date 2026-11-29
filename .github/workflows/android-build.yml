@@ -111,8 +111,8 @@ jobs:
             mkdir -p app/build/reports/daily-sales-screenshot
             adb shell find /sdcard/Android/data -type f -name 'daily-sales-screen.png' -print > /tmp/goodgirl-screen-path.txt
             adb shell find /sdcard/Android/data -type f -name 'daily-sales-ledger.png' -print > /tmp/goodgirl-ledger-path.txt
-            screen_path=$(tr -d '\\r' < /tmp/goodgirl-screen-path.txt | head -n 1)
-            ledger_path=$(tr -d '\\r' < /tmp/goodgirl-ledger-path.txt | head -n 1)
+            screen_path=$(tr -d '\r' < /tmp/goodgirl-screen-path.txt | head -n 1)
+            ledger_path=$(tr -d '\r' < /tmp/goodgirl-ledger-path.txt | head -n 1)
             echo "Found screen path: $screen_path"
             echo "Found ledger path: $ledger_path"
             if [ -n "$screen_path" ]; then adb pull "$screen_path" app/build/reports/daily-sales-screenshot/daily-sales-screen.png; screen_status=$?; else screen_status=1; fi
