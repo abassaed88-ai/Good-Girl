@@ -71,6 +71,12 @@ class DailySalesHeaderReferenceTest {
             .performScrollTo()
             .performClick()
 
+        // Navigation may be guarded by the unsaved-draft confirmation dialog.
+        val confirmation = composeRule.onAllNodesWithText("مغادرة دون حفظ")
+        if (confirmation.fetchSemanticsNodes().isNotEmpty()) {
+            confirmation.fetchSemanticsNodes()
+            composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
+        }
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText("Good Girl")
                 .fetchSemanticsNodes().isNotEmpty()
