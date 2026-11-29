@@ -106,7 +106,7 @@ class DailySalesCreditPostingUiTest {
             composeRule.waitForIdle()
 
             // Set the received amount to zero, making this an actual credit sale.
-            composeRule.onNodeWithText("خصم / قبض")
+            composeRule.onNodeWithTag("daily-sales-discount-received-editor")
                 .performScrollTo()
                 .performClick()
             composeRule.onNodeWithTag("daily-sales-paid-amount")
