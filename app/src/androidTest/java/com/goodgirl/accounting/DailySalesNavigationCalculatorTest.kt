@@ -20,10 +20,7 @@ class DailySalesNavigationCalculatorTest {
         composeRule.onNodeWithText("المبيعات اليومية")
             .performScrollTo()
             .performClick()
-        composeRule.waitUntil(10_000) {
-            composeRule.onNodeWithTag("daily-sales-header")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
     }
 
     @Test
@@ -31,10 +28,7 @@ class DailySalesNavigationCalculatorTest {
         openDailySales()
         composeRule.onNodeWithTag("app-bottom-navigation").assertIsDisplayed()
         composeRule.onNodeWithText("رجوع").performClick()
-        composeRule.waitUntil(10_000) {
-            composeRule.onNodeWithText("Good Girl")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
         composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
     }
 
