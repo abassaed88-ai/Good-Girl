@@ -186,8 +186,11 @@ class DailySalesReviewConfirmationTest {
         } finally {
             runBlocking {
                 repository.clearDraft()
-                database.productUnitDao().deleteForProduct(productId)
-                database.productDao().archive(productId, System.currentTimeMillis())
+                cleanupDailySalesTestFixture(
+                    database = database,
+                    productId = productId,
+                    invoiceNumber = DailySalesDraftRepository.invoiceNumberFor(draftLineId)
+                )
             }
         }
     }

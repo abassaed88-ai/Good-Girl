@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BusinessCenter
 import androidx.compose.material.icons.filled.Inventory
@@ -85,6 +86,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
@@ -6883,75 +6885,87 @@ private fun DailySalesScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(listOf(Color(0xFF168F91), Color(0xFF18AFC3))),
+                    RoundedCornerShape(14.dp)
+                )
+                .padding(horizontal = 4.dp, vertical = 2.dp)
                 .testTag("daily-sales-header"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            androidx.compose.material3.IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("daily-sales-back")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "رجوع"
-                )
+            Box {
+                androidx.compose.material3.IconButton(
+                    onClick = { headerMenuExpanded = true },
+                    modifier = Modifier.testTag("daily-sales-menu")
+                ) {
+                    Icon(Icons.Filled.Menu, contentDescription = "القائمة", tint = Color.White)
+                }
+                DropdownMenu(expanded = headerMenuExpanded, onDismissRequest = { headerMenuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("فاتورة بيع متعددة المواد") },
+                        onClick = { headerMenuExpanded = false; onOpenFullInvoice() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("الإعدادات") },
+                        onClick = { headerMenuExpanded = false; onOpenSettings() }
+                    )
+                }
+            }
+            androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.testTag("daily-sales-home")) {
+                Icon(Icons.Filled.Home, contentDescription = "الرئيسية", tint = Color.White)
             }
             Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Filled.ShoppingCart,
-                    contentDescription = null,
-                    tint = BrandBlue
-                )
+                Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                 Text(
                     "المبيعات اليومية",
-                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 6.dp),
-                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 5.dp),
                     fontWeight = FontWeight.Bold,
-                    color = Ink
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    maxLines = 1
                 )
             }
-            androidx.compose.material3.IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("daily-sales-home")
+            TextButton(
+                modifier = Modifier.width(78.dp).testTag("daily-sales-selected-date"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                onClick = {
+                    val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
+                    val dialog = android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            selectedDay = Calendar.getInstance().apply {
+                                set(Calendar.YEAR, year)
+                                set(Calendar.MONTH, month)
+                                set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                                set(Calendar.HOUR_OF_DAY, 0)
+                                set(Calendar.MINUTE, 0)
+                                set(Calendar.SECOND, 0)
+                                set(Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                        },
+                        selectedDate.get(Calendar.YEAR),
+                        selectedDate.get(Calendar.MONTH),
+                        selectedDate.get(Calendar.DAY_OF_MONTH)
+                    )
+                    dialog.datePicker.maxDate = System.currentTimeMillis()
+                    dialog.show()
+                }
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Home,
-                    contentDescription = "الرئيسية"
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(dayLabel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 9.sp, maxLines = 1)
+                        Text(weekdayLabel, color = Color.White, fontSize = 9.sp, maxLines = 1)
+                    }
+                    Icon(Icons.Filled.CalendarToday, contentDescription = "اختيار التاريخ", tint = Color.White, modifier = Modifier.size(16.dp))
+                }
             }
-            Box {
-                androidx.compose.material3.IconButton(
-                    onClick = { headerMenuExpanded = true },
-                    modifier = Modifier.testTag("daily-sales-menu")
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Menu,
-                        contentDescription = "القائمة"
-                    )
-                }
-                DropdownMenu(
-                    expanded = headerMenuExpanded,
-                    onDismissRequest = { headerMenuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("فاتورة بيع متعددة المواد") },
-                        onClick = {
-                            headerMenuExpanded = false
-                            onOpenFullInvoice()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("الإعدادات") },
-                        onClick = {
-                            headerMenuExpanded = false
-                            onOpenSettings()
-                        }
-                    )
-                }
+            androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.testTag("daily-sales-back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White)
             }
         }
         Row(
@@ -6975,52 +6989,32 @@ private fun DailySalesScreen(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-day-navigation"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(onClick = {
-                selectedDay = Calendar.getInstance().apply {
-                    timeInMillis = selectedDay
-                    add(Calendar.DAY_OF_MONTH, -1)
-                }.timeInMillis
-            }) { Text("اليوم السابق") }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                TextButton(
-                    modifier = Modifier.testTag("daily-sales-selected-date"),
-                    onClick = {
-                        val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
-                        val dialog = android.app.DatePickerDialog(
-                            context,
-                            { _, year, month, dayOfMonth ->
-                                selectedDay = Calendar.getInstance().apply {
-                                    set(Calendar.YEAR, year)
-                                    set(Calendar.MONTH, month)
-                                    set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                                    set(Calendar.HOUR_OF_DAY, 0)
-                                    set(Calendar.MINUTE, 0)
-                                    set(Calendar.SECOND, 0)
-                                    set(Calendar.MILLISECOND, 0)
-                                }.timeInMillis
-                            },
-                            selectedDate.get(Calendar.YEAR),
-                            selectedDate.get(Calendar.MONTH),
-                            selectedDate.get(Calendar.DAY_OF_MONTH)
-                        )
-                        dialog.datePicker.maxDate = System.currentTimeMillis()
-                        dialog.show()
-                    }
-                ) { Text("$dayLabel · $weekdayLabel", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-                TextButton(onClick = {
+            TextButton(
+                modifier = Modifier.testTag("daily-sales-day-previous"),
+                onClick = {
+                    selectedDay = Calendar.getInstance().apply {
+                        timeInMillis = selectedDay
+                        add(Calendar.DAY_OF_MONTH, -1)
+                    }.timeInMillis
+                }
+            ) { Text("اليوم السابق") }
+            TextButton(
+                modifier = Modifier.testTag("daily-sales-return-today"),
+                onClick = {
                     selectedDay = Calendar.getInstance().apply {
                         set(Calendar.HOUR_OF_DAY, 0)
                         set(Calendar.MINUTE, 0)
                         set(Calendar.SECOND, 0)
                         set(Calendar.MILLISECOND, 0)
                     }.timeInMillis
-                }) { Text("العودة إلى اليوم") }
-            }
+                }
+            ) { Text("العودة إلى اليوم") }
             TextButton(
+                modifier = Modifier.testTag("daily-sales-day-next"),
                 enabled = canAdvanceDailySalesDay(selectedDay, todayStart),
                 onClick = {
                     selectedDay = Calendar.getInstance().apply {
@@ -7029,16 +7023,6 @@ private fun DailySalesScreen(
                     }.timeInMillis
                 }
             ) { Text("اليوم التالي") }
-        }
-
-        Text(
-            "سيتم تسجيل المبيعة الجديدة بتاريخ $dayLabel",
-            color = MutedText,
-            fontSize = 11.sp
-        )
-
-        TextButton(onClick = onOpenFullInvoice) {
-            Text("فتح فاتورة بيع متعددة المواد")
         }
 
         Text(
@@ -7057,6 +7041,7 @@ private fun DailySalesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState())
+                        .testTag("daily-sales-ledger-scroll")
                         .padding(bottom = 4.dp)
                 ) {
                     Column(modifier = Modifier.width(1040.dp)) {
@@ -7226,7 +7211,7 @@ private fun DailySalesScreen(
                 }
             }
         Text(
-            "اسحب الجدول أفقياً لرؤية الأعمدة الثمانية. تظهر مصروفات كل سطر في عمودها، ويُعرض مجموعها في نهاية الجدول حسب العملة.",
+            "اسحب الجدول أفقياً لرؤية بقية الأعمدة والإجراءات. تظهر مصروفات كل سطر في عمودها، ويُعرض مجموعها في نهاية الجدول حسب العملة.",
             color = MutedText,
             fontSize = 11.sp
         )
@@ -7270,7 +7255,7 @@ private fun DailySalesScreen(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-workspace"),
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = CardSurface)
         ) {

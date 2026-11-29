@@ -10,22 +10,34 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.goodgirl.accounting.data.InvoiceLineDraft
+import com.goodgirl.accounting.data.InvoiceRepository
+import com.goodgirl.accounting.data.local.AccountingDatabase
+import com.goodgirl.accounting.data.local.ProductEntity
+import com.goodgirl.accounting.data.local.ProductUnitEntity
 import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Captures real emulator pixels, keeping a private app copy and publishing
- * a CI-readable MediaStore copy that survives the test runner's uninstall.
+ * Captures three distinct emulator views from a controlled test invoice:
+ * the screen header/ledger start, the horizontally scrolled ledger, and the entry workspace.
+ * The fixture is deleted afterward so test invoices do not leak into later screenshots.
  */
 @RunWith(AndroidJUnit4::class)
 class DailySalesScreenScreenshotTest {
@@ -33,21 +45,97 @@ class DailySalesScreenScreenshotTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun captureDailySalesScreenAndLedgerForVisualReview() {
-        composeRule.onNodeWithText("المبيعات اليومية")
-            .performScrollTo()
-            .performClick()
+    fun captureDailySalesScreenLedgerAndEntryWorkspaceForVisualReview() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = AccountingDatabase.getInstance(context)
+        val suffix = UUID.randomUUID().toString().replace("-", "").take(12)
+        val productId = "visual-ledger-$suffix"
+        val invoiceNumber = "VISUAL-DAILY-$suffix"
+        val timestamp = System.currentTimeMillis()
 
-        composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
-        saveScreenshot("daily-sales-screen.png")
+        try {
+            runBlocking {
+                database.productDao().insert(
+                    ProductEntity(
+                        id = productId,
+                        sku = "VISUAL-$suffix",
+                        name = "مادة توثيق دفتر المبيعات",
+                        baseUnit = "قطعة",
+                        purchaseCost = "2",
+                        salePrice = "25",
+                        priceCurrencyCode = "SYP",
+                        stockQuantity = "10",
+                        createdAt = timestamp,
+                        updatedAt = timestamp
+                    )
+                )
+                database.productUnitDao().insert(
+                    ProductUnitEntity(
+                        id = "visual-unit-$suffix",
+                        productId = productId,
+                        unitName = "قطعة",
+                        baseFactor = "1",
+                        isBaseUnit = true
+                    )
+                )
+                InvoiceRepository(database).postInvoice(
+                    invoiceNumber = invoiceNumber,
+                    kind = "SALE",
+                    partyId = null,
+                    currencyCode = "SYP",
+                    exchangeRateSnapshot = "1",
+                    lines = listOf(
+                        InvoiceLineDraft(
+                            productId = productId,
+                            quantity = "2",
+                            unitPrice = "25",
+                            unitName = "قطعة"
+                        )
+                    ),
+                    paidAmount = "50",
+                    issuedAt = timestamp,
+                    note = "سطر تجريبي مخصص لتوثيق شكل دفتر المبيعات"
+                )
+            }
 
-        composeRule.onNodeWithTag("daily-sales-table-header")
-            .performScrollTo()
-            .assertIsDisplayed()
-        saveScreenshot("daily-sales-ledger.png")
+            composeRule.onNodeWithText("المبيعات اليومية")
+                .performScrollTo()
+                .performClick()
+
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText("مادة توثيق دفتر المبيعات")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+            val screen = saveScreenshot("daily-sales-screen.png")
+
+            composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                .performTouchInput { swipeLeft() }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("daily-sales-table-header").assertIsDisplayed()
+            val ledger = saveScreenshot("daily-sales-ledger.png")
+            assertFalse(
+                "The horizontally scrolled ledger screenshot must differ from the initial screen view",
+                screen.readBytes().contentEquals(ledger.readBytes())
+            )
+
+            composeRule.onNodeWithTag("daily-sales-entry-workspace")
+                .performScrollTo()
+                .assertIsDisplayed()
+            val entry = saveScreenshot("daily-sales-entry.png")
+            assertFalse(
+                "The entry workspace screenshot must differ from the ledger view",
+                ledger.readBytes().contentEquals(entry.readBytes())
+            )
+            assertTrue(screen.length() > 1_000L && ledger.length() > 1_000L && entry.length() > 1_000L)
+        } finally {
+            runBlocking {
+                cleanupDailySalesTestFixture(database, productId, invoiceNumber)
+            }
+        }
     }
 
-    private fun saveScreenshot(fileName: String) {
+    private fun saveScreenshot(fileName: String): File {
         composeRule.waitForIdle()
         val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -63,6 +151,7 @@ class DailySalesScreenScreenshotTest {
         }
         assertTrue("Screenshot file must not be empty", output.length() > 0L)
         publishScreenshotForCi(output, fileName)
+        return output
     }
 
     private fun publishScreenshotForCi(output: File, fileName: String) {
@@ -71,9 +160,7 @@ class DailySalesScreenScreenshotTest {
         }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val resolver = context.contentResolver
-        val collection = MediaStore.Images.Media.getContentUri(
-            MediaStore.VOLUME_EXTERNAL_PRIMARY
-        )
+        val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         val relativePath = "Pictures/GoodGirlVisualReview/"
 
         resolver.query(
@@ -84,10 +171,7 @@ class DailySalesScreenScreenshotTest {
             null
         )?.use { cursor ->
             while (cursor.moveToNext()) {
-                val oldUri = ContentUris.withAppendedId(
-                    collection,
-                    cursor.getLong(0)
-                )
+                val oldUri = ContentUris.withAppendedId(collection, cursor.getLong(0))
                 resolver.delete(oldUri, null, null)
             }
         }
@@ -104,9 +188,7 @@ class DailySalesScreenScreenshotTest {
         try {
             val destination = resolver.openOutputStream(uri, "w")
                 ?: error("Unable to open CI screenshot output: $fileName")
-            output.inputStream().use { input ->
-                destination.use { input.copyTo(it) }
-            }
+            output.inputStream().use { input -> destination.use { input.copyTo(it) } }
             val published = ContentValues().apply {
                 put(MediaStore.Images.Media.IS_PENDING, 0)
             }

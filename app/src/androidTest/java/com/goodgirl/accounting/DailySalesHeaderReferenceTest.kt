@@ -42,6 +42,15 @@ class DailySalesHeaderReferenceTest {
         composeRule.onNodeWithTag("daily-sales-selected-date")
             .performScrollTo()
             .assertIsDisplayed()
+        val backX = composeRule.onNodeWithTag("daily-sales-back").fetchSemanticsNode().boundsInRoot.center.x
+        val dateX = composeRule.onNodeWithTag("daily-sales-selected-date").fetchSemanticsNode().boundsInRoot.center.x
+        val titleX = composeRule.onNodeWithTag("daily-sales-header-title").fetchSemanticsNode().boundsInRoot.center.x
+        val homeX = composeRule.onNodeWithTag("daily-sales-home").fetchSemanticsNode().boundsInRoot.center.x
+        val menuX = composeRule.onNodeWithTag("daily-sales-menu").fetchSemanticsNode().boundsInRoot.center.x
+        assertTrue("Back control should be at the far left of the RTL header", backX < dateX)
+        assertTrue("Date should sit between back control and centered title", dateX < titleX)
+        assertTrue("Title should sit left of the home control", titleX < homeX)
+        assertTrue("Home control should sit left of the menu on the right", homeX < menuX)
     }
 
     @Test
