@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [ main, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129, feature/daily-sales-empty-ledger-20261129, feature/daily-sales-pdf-export-20261129, feature/daily-sales-navigation-calculator-20261129, feature/daily-sales-integration-safe-20261129 ]
+    branches: [ main, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129, feature/daily-sales-empty-ledger-20261129, feature/daily-sales-pdf-export-20261129, feature/daily-sales-navigation-calculator-20261129, feature/daily-sales-integration-safe-20261129, feature/daily-sales-android-qa-fixes-20261129 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -105,10 +105,22 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
+            set +e
             gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace
+            test_status=$?
             mkdir -p app/build/reports/daily-sales-screenshot
             adb pull /sdcard/Android/data/com.goodgirl.accounting/files/daily-sales-screen.png app/build/reports/daily-sales-screenshot/daily-sales-screen.png
+            screen_status=$?
             adb pull /sdcard/Android/data/com.goodgirl.accounting/files/daily-sales-ledger.png app/build/reports/daily-sales-screenshot/daily-sales-ledger.png
+            ledger_status=$?
+            if [ "$test_status" -ne 0 ]; then
+              echo "Android instrumentation tests failed with exit code $test_status; preserving screenshots and reports."
+              exit "$test_status"
+            fi
+            if [ "$screen_status" -ne 0 ] || [ "$ledger_status" -ne 0 ]; then
+              echo "Screenshot export failed (screen=$screen_status, ledger=$ledger_status)."
+              exit 1
+            fi
 
       - name: Upload Android instrumentation test reports
         if: always()
