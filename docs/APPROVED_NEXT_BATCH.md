@@ -128,3 +128,19 @@ The screenshot newly provided by the user in this conversation is the definitive
 - Screenshot is a visual acceptance benchmark: before APK release, inspect actual rendered screenshots and compare these specific components, column ordering, hierarchy, sizing, RTL, spacing, and responsive/scroll behavior. Passing automated tests is not visual acceptance.
 
 This reference supersedes the earlier illustrative description in section 15 where the details differ. Functional requirements in other approved sections remain in force.
+
+
+## 17. Accepted merged daily-sales ledger + entry design — 2026-11-29
+
+User approved combining the two reference screenshots into one integrated Daily Sales screen. This combined design is the accepted visual/interaction target, superseding choosing either screenshot alone.
+
+- Base screen structure follows the second screenshot: top branded header with daily-sales title, date/search/report/new-sale controls; ledger of recorded transactions; row edit/delete actions; totals; print/share actions; and consistent bottom navigation shortcuts.
+- Preserve ledger columns and data requirements from approved references (RTL sequence, item, quantity/unit, sale price, profit, customer/debt, expenses, notes as appropriate, with edit/delete actions); use horizontal scrolling or responsive layout on narrow phone screens rather than omit columns.
+- Integrate the first screenshot's entry workflow into the same screen: material search/barcode and selectable item list; quantity +/- and product-specific units; currency and manually entered sale price; confirm/cancel; then add/commit the sale as a ledger row. This entry panel may be a contextual area or compact sheet, but must remain accessible from the main ledger without a separate duplicate-entry screen.
+- Avoid duplicating the same sale in multiple places: the entry flow writes to the ledger and links inventory/accounting as specified elsewhere in the project.
+- Summary strip separates sales, profits, expenses, and transaction count, respecting currencies.
+- Floating calculator shortcut; print/share/report affordances; home/back navigation.
+- Light mode: approved icy-blue/light background, white ledger cells/cards, teal/turquoise controls, mint summary strip; dark mode: navy with turquoise accents. No yellow/orange or older mint/rose theme options.
+- Visual acceptance: before APK delivery, compare actual screenshots against this combined target on the intended phone viewport. Confirm the ledger remains visibly a table, entry controls are usable, header and totals fit, RTL ordering is correct, and navigation/action buttons work. Automated test success is necessary but not sufficient.
+
+This combined reference is approved by the user as the definitive design target for the Daily Sales screen.
