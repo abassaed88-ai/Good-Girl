@@ -135,7 +135,7 @@ class DailySalesReviewConfirmationTest {
                     composeRule.onAllNodesWithTag("daily-sales-review-dialog")
                         .fetchSemanticsNodes().isNotEmpty()
                 }
-            } catch (failure: Exception) {
+            } catch (failure: Throwable) {
                 val tree = dumpSemanticsTree(
                     composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
                 )
