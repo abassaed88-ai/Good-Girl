@@ -42,4 +42,20 @@ class DailySalesDateRulesTest {
         assertFalse(canAdvanceDailySalesDay(200L, 200L))
         assertFalse(canAdvanceDailySalesDay(300L, 200L))
     }
+    @Test
+    fun operationCountCountsUniqueInvoicesInsteadOfProductRows() {
+        assertEquals(
+            2,
+            dailySalesOperationCount(listOf("INV-100", "INV-100", "INV-101", "INV-100"))
+        )
+    }
+
+    @Test
+    fun operationCountIgnoresBlankInvoiceIdentifiers() {
+        assertEquals(
+            2,
+            dailySalesOperationCount(listOf("", "INV-100", " ", "INV-101"))
+        )
+    }
+
 }

@@ -5809,6 +5809,7 @@ private fun ProductActionItem(
 
 
 private data class DailySaleRow(
+    val invoiceId: String,
     val invoiceNumber: String,
     val issuedAt: Long,
     val productName: String,
@@ -5822,6 +5823,7 @@ private data class DailySaleRow(
     val customerName: String,
     val remaining: String,
     val expenses: String,
+    val showsInvoiceSummary: Boolean,
     val note: String
 )
 
@@ -6494,6 +6496,7 @@ private fun DailySalesScreen(
                             }
                         }
                     DailySaleRow(
+                        invoiceId = invoice.id,
                         invoiceNumber = invoice.invoiceNumber,
                         issuedAt = invoice.issuedAt,
                         productName = line.productNameSnapshot,
@@ -6507,13 +6510,17 @@ private fun DailySalesScreen(
                         customerName = customers.firstOrNull { it.id == invoice.partyId }?.name
                             ?: if (invoice.partyId == null) "نقدي" else "عميل غير متاح",
                         remaining = invoice.remaining,
-                        expenses = if (expensesByCurrency.isEmpty()) "—" else formatCurrencyTotals(expensesByCurrency),
+                        expenses = if (index == 0 && expensesByCurrency.isNotEmpty()) formatCurrencyTotals(expensesByCurrency) else "—",
+                        showsInvoiceSummary = index == 0,
                         note = invoice.note
                     )
                 }
             }
             .sortedByDescending { it.issuedAt }
             .toList()
+    }
+    val operationCount = remember(rows) {
+        dailySalesOperationCount(rows.map { it.invoiceId })
     }
     val filteredRows = remember(rows, postedSalesSearchQuery) {
         val query = postedSalesSearchQuery.trim()
@@ -6868,9 +6875,17 @@ private fun DailySalesScreen(
                                     Text(row.customerName, color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
                                     val remainingAmount = row.remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
                                     Text(
-                                        if (remainingAmount > BigDecimal.ZERO) "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
-                                        else if (row.customerName == "نقدي") "نقدي" else "مسدد",
-                                        color = if (remainingAmount > BigDecimal.ZERO) SoftRed else SoftGreen,
+                                        when {
+                                            !row.showsInvoiceSummary -> "—"
+                                            remainingAmount > BigDecimal.ZERO -> "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
+                                            row.customerName == "نقدي" -> "نقدي"
+                                            else -> "مسدد"
+                                        },
+                                        color = when {
+                                            !row.showsInvoiceSummary -> MutedText
+                                            remainingAmount > BigDecimal.ZERO -> SoftRed
+                                            else -> SoftGreen
+                                        },
                                         fontSize = 8.sp,
                                         textAlign = TextAlign.Center,
                                         maxLines = 1
@@ -6963,7 +6978,7 @@ private fun DailySalesScreen(
             )
             SummaryCard(
                 "عدد العمليات",
-                rows.size.toString(),
+                operationCount.toString(),
                 "عملية مسجلة",
                 BrandBlue,
                 Modifier.weight(1f)
@@ -7325,7 +7340,7 @@ private fun DailySalesScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("التاريخ: $dayLabel · $weekdayLabel")
-                    Text("عدد العمليات: ${rows.size}")
+                    Text("عدد العمليات: ${operationCount}")
                     Text("إجمالي المبيعات: ${formatCurrencyTotals(salesTotals)}")
                     Text("إجمالي الأرباح: ${formatCurrencyTotals(profitTotals)}")
                     Text("إجمالي المصروفات: ${formatCurrencyTotals(expenseTotals)}")

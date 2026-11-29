@@ -27,3 +27,10 @@ internal fun canAdvanceDailySalesDay(
     selectedDayStartMillis: Long,
     todayStartMillis: Long
 ): Boolean = selectedDayStartMillis < todayStartMillis
+
+/** Counts posted invoices, not item rows; one invoice can contain several products. */
+internal fun dailySalesOperationCount(invoiceIds: Iterable<String>): Int =
+    invoiceIds.asSequence()
+        .filter { it.isNotBlank() }
+        .distinct()
+        .count()
