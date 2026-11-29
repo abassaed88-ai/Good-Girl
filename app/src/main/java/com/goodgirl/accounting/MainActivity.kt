@@ -7040,8 +7040,9 @@ private fun DailySalesScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
+                        // Tag the clipped viewport, not the wider 1040dp scrolling content.
                         .testTag("daily-sales-ledger-scroll")
+                        .horizontalScroll(rememberScrollState())
                         .padding(bottom = 4.dp)
                 ) {
                     Column(modifier = Modifier.width(1040.dp)) {

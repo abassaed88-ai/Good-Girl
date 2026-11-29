@@ -109,6 +109,14 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
             val screen = saveScreenshot("daily-sales-screen.png")
 
+            val ledgerViewportWidth = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                .fetchSemanticsNode().boundsInRoot.width
+            val screenRootWidth = composeRule.onRoot()
+                .fetchSemanticsNode().boundsInRoot.width
+            assertTrue(
+                "The ledger gesture target must be the clipped phone viewport, not the full-width content",
+                ledgerViewportWidth > 0f && ledgerViewportWidth < screenRootWidth
+            )
             composeRule.onNodeWithTag("daily-sales-ledger-scroll")
                 .performTouchInput { swipeLeft() }
             composeRule.waitForIdle()

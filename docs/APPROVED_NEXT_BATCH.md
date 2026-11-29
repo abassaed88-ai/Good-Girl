@@ -225,3 +225,13 @@ Do not move to Stage 3 until the Stage 2 acceptance criteria and tests are recor
 - The current daily-sale flow locks the invoice currency to the product's `priceCurrencyCode`; `InvoiceRepository.postInvoice` rejects a line whose product currency differs from the invoice currency. This is a documented gap against the approved per-sale currency choice and must be reconciled with the currency/exchange-rate policy in Stage 5 before declaring the integrated flow fully accepted.
 - The #606 and #607 emulator artifacts each contained two identical 1080×1920 screenshots. The capture test had only requested vertical scrolling to an already-visible table header. The review-confirmation test also left its posted test invoice in the shared instrumentation database, so the screenshot showed test data from a previous test.
 - Current Stage 2 batch is focused on correcting the RTL toolbar/date placement, compacting duplicated navigation copy, isolating screenshot test data, and capturing three distinct emulator views (initial screen, horizontally scrolled ledger, and entry workspace). The visual acceptance gate remains open until those new captures are inspected and compared with sections 17–18 of this document.
+
+
+#### Stage 2 — correction from CI #608 (2026-11-29)
+
+- Workflow #608 failed in the full Android instrumentation suite: 92 of 93 tests passed; the sole failure was `DailySalesScreenScreenshotTest.captureDailySalesScreenLedgerAndEntryWorkspaceForVisualReview`.
+- Evidence: both focused regression classes passed (daily-sales review 1/1; supplier statement payment 1/1). The new RTL header position assertions also passed. The screenshot test failed because the image after a horizontal swipe was byte-for-byte identical to the initial screen.
+- Root cause: the Compose test tag was attached inside the `horizontalScroll` modifier, so its semantics/touch bounds described the wide child content rather than the clipped viewport visible on the phone. The test gesture was therefore not issued against the actual visible scroll viewport.
+- Correction now moved the tag outside the horizontal-scroll modifier and added a viewport-bound assertion before swiping. The test still requires genuinely distinct screenshot pixels; no assertion was removed or weakened.
+- Unit tests in #608: 252 passed, 0 failures/errors/skips. Room schema generation/upload succeeded. APK build was correctly skipped after the Android test failure.
+- Stage 2 remains **قيد الاختبار** pending a clean run with all 93 Android tests passing, three valid distinct PNG screenshots, and inspection of those screenshots.
