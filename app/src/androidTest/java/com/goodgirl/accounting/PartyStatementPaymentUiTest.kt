@@ -5,6 +5,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -65,11 +67,17 @@ class PartyStatementPaymentUiTest {
                 .performScrollTo()
                 .performClick()
 
-            composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithTag("active-page-statement")
-                    .fetchSemanticsNodes().isNotEmpty() ||
-                    composeRule.onAllNodesWithTag("party-statement-navigation-blocked")
-                        .fetchSemanticsNodes().isNotEmpty()
+            try {
+                composeRule.waitUntil(15_000) {
+                    composeRule.onAllNodesWithTag("active-page-statement")
+                        .fetchSemanticsNodes().isNotEmpty() ||
+                        composeRule.onAllNodesWithTag("party-statement-navigation-blocked")
+                            .fetchSemanticsNodes().isNotEmpty()
+                }
+            } catch (failure: Exception) {
+                composeRule.onRoot(useUnmergedTree = true)
+                    .printToLog("PartyStatementAfterButtonClick")
+                throw failure
             }
             assertTrue(
                 "Opening the supplier statement was blocked by an unsaved party form",

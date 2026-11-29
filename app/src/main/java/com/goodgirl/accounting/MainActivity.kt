@@ -3,6 +3,7 @@ package com.goodgirl.accounting
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
@@ -532,6 +533,7 @@ private fun GoodGirlApp() {
                         activePage = "parties"
                     },
                     onOpenStatement = { partyId ->
+                        Log.i("GoodGirlPartyStatement", "Opening statement for party=$partyId")
                         statementPartyId = partyId
                         statementReturnPage = "accounts"
                         activePage = "statement"
@@ -4233,6 +4235,10 @@ private fun PartyManagementScreen(
                         }
                         TextButton(
                             onClick = {
+                                Log.i(
+                                    "GoodGirlPartyStatement",
+                                    "Statement tapped; dirty=$hasUnsavedPartyChanges, kind=$selectedKind"
+                                )
                                 if (hasUnsavedPartyChanges) {
                                     message = "احفظ أو ألغِ البيانات الحالية قبل فتح كشف الحساب."
                                 } else {
@@ -7543,7 +7549,13 @@ private fun DailySalesScreen(
                 if (pendingDailySales.isNotEmpty()) {
 
                     Button(
-                        onClick = { showDailySalesReview = true },
+                        onClick = {
+                            Log.i(
+                                "GoodGirlDailySalesReview",
+                                "Review tapped; pending=${pendingDailySales.size}, persisted=$isDraftPersisted, saving=$isSaving"
+                            )
+                            showDailySalesReview = true
+                        },
                         enabled = !isSaving && pendingDailySales.isNotEmpty() &&
                             editingDraftLineId == null && !hasIncompleteCurrentDailySale && isDraftPersisted,
                         modifier = Modifier.fillMaxWidth().testTag("daily-sales-review-lines")
@@ -7673,7 +7685,8 @@ private fun DailySalesScreen(
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp)
+                    .testTag("daily-sales-review-dialog"),
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface
             ) {
@@ -7683,6 +7696,7 @@ private fun DailySalesScreen(
                 ) {
                     Text(
                         "مراجعة المبيعات قبل الترحيل",
+                        modifier = Modifier.testTag("daily-sales-review-title"),
                         color = Ink,
                         fontWeight = FontWeight.Bold,
                         fontSize = 19.sp

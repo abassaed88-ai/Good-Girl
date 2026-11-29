@@ -104,18 +104,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-boot-timeout: 900
-          script: |
-            # Preserve test status while exporting screenshot files using shell-safe single-line checks.
-            test_status=0
-            gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace || test_status=$?
-            mkdir -p app/build/reports/daily-sales-screenshot
-            adb shell run-as com.goodgirl.accounting ls -l files/daily-sales-screen.png files/daily-sales-ledger.png || true
-            adb exec-out run-as com.goodgirl.accounting cat files/daily-sales-screen.png > app/build/reports/daily-sales-screenshot/daily-sales-screen.png || echo "screen export command failed"
-            adb exec-out run-as com.goodgirl.accounting cat files/daily-sales-ledger.png > app/build/reports/daily-sales-screenshot/daily-sales-ledger.png || echo "ledger export command failed"
-            python3 -c 'import pathlib,sys; p=pathlib.Path("app/build/reports/daily-sales-screenshot"); names=["daily-sales-screen.png","daily-sales-ledger.png"]; ok=True; [(print(f"{n}: bytes={len((p/n).read_bytes())} signature={(p/n).read_bytes()[:8].hex()}"),globals().update(ok=ok and (p/n).read_bytes()[:8]==bytes.fromhex("89504e470d0a1a0a"))) for n in names]; sys.exit(0 if ok else 1)' || screenshot_status=1
-            if [ "${test_status:-0}" -ne 0 ]; then exit "$test_status"; fi
-            if [ "${screenshot_status:-0}" -ne 0 ]; then exit 1; fi
-
+          script: bash .github/scripts/run-android-instrumentation-and-export.sh
       - name: Upload Android instrumentation test reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -122,10 +124,18 @@ class DailySalesReviewConfirmationTest {
                 .assertIsEnabled()
                 .performClick()
 
-            composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithText("مراجعة المبيعات قبل الترحيل")
-                    .fetchSemanticsNodes().isNotEmpty()
+            try {
+                composeRule.waitUntil(10_000) {
+                    composeRule.onAllNodesWithTag("daily-sales-review-dialog")
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+            } catch (failure: Exception) {
+                composeRule.onRoot(useUnmergedTree = true)
+                    .printToLog("DailySalesReviewDialogAfterClick")
+                throw failure
             }
+            composeRule.onNodeWithTag("daily-sales-review-dialog").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-review-title").assertIsDisplayed()
             composeRule.onNodeWithText("مراجعة المبيعات قبل الترحيل").assertIsDisplayed()
             composeRule.onNodeWithText("تأكيد الترحيل").assertIsDisplayed()
             composeRule.onNodeWithText("عودة للتعديل").assertIsDisplayed()
