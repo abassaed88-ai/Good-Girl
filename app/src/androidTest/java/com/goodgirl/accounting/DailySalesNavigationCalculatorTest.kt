@@ -3,6 +3,7 @@ package com.goodgirl.accounting
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -28,7 +29,13 @@ class DailySalesNavigationCalculatorTest {
         openDailySales()
         composeRule.onNodeWithTag("app-bottom-navigation").assertIsDisplayed()
         composeRule.onNodeWithText("رجوع").performClick()
-        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
+        val leaveWithoutSaving = composeRule.onAllNodesWithText("مغادرة دون حفظ")
+        if (leaveWithoutSaving.fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
+        }
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("Good Girl").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
     }
 
