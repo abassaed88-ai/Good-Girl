@@ -111,6 +111,10 @@ class DailySalesReviewConfirmationTest {
                 .performScrollTo()
                 .performClick()
 
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("مراجعة المبيعات قبل الترحيل")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText("مراجعة المبيعات قبل الترحيل").assertIsDisplayed()
             composeRule.onNodeWithText("تأكيد الترحيل").assertIsDisplayed()
             composeRule.onNodeWithText("عودة للتعديل").assertIsDisplayed()
