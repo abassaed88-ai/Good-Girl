@@ -1,6 +1,7 @@
 package com.goodgirl.accounting
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -80,9 +81,13 @@ class PartyStatementPaymentUiTest {
                             .fetchSemanticsNodes().isNotEmpty()
                 }
             } catch (failure: Exception) {
-                composeRule.onRoot(useUnmergedTree = true)
-                    .printToLog("PartyStatementAfterButtonClick")
-                throw failure
+                val tree = dumpSemanticsTree(
+                    composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+                )
+                throw AssertionError(
+                    "Supplier statement route or blocked-state tag missing after tap. Semantics tree:\n$tree",
+                    failure
+                )
             }
             assertTrue(
                 "Opening the supplier statement was blocked by an unsaved party form",
@@ -161,4 +166,16 @@ class PartyStatementPaymentUiTest {
             }
         }
     }
+
+    private fun dumpSemanticsTree(node: SemanticsNode, depth: Int = 0): String =
+        buildString {
+            append("  ".repeat(depth))
+            append("id=").append(node.id)
+                .append(" bounds=").append(node.boundsInRoot)
+                .append(" config=").append(node.config)
+                .append('\n')
+            node.children.forEach { child ->
+                append(dumpSemanticsTree(child, depth + 1))
+            }
+        }
 }
