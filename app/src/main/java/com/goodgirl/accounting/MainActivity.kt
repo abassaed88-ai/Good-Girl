@@ -1,5 +1,7 @@
 package com.goodgirl.accounting
 
+import android.content.ClipData
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -109,6 +111,8 @@ import com.goodgirl.accounting.data.local.DailySalesDraftEntity
 import com.goodgirl.accounting.data.local.DailySalesDraftLineEntity
 import com.goodgirl.accounting.data.local.DailySalesDraftExpenseEntity
 import com.goodgirl.accounting.data.FinancialReportPdfExporter
+import com.goodgirl.accounting.data.DailySalesReportPdfExporter
+import com.goodgirl.accounting.data.DailySalesReportPdfRow
 import com.goodgirl.accounting.data.GeneralLedgerStatementsPdfExporter
 import com.goodgirl.accounting.data.PartyRepository
 import com.goodgirl.accounting.data.PartyPaymentRepository
@@ -5978,6 +5982,8 @@ private fun DailySalesScreen(
     var postedSalesSearchQuery by remember { mutableStateOf("") }
     var showDailyReport by remember { mutableStateOf(false) }
     var selectedDailySaleDetails by remember { mutableStateOf<DailySaleRow?>(null) }
+    var isExportingDailyReportPdf by remember { mutableStateOf(false) }
+    var dailyReportPdfMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(database) {
         try {
@@ -6592,6 +6598,70 @@ private fun DailySalesScreen(
                     total.add(entry.amount.toBigDecimal())
                 }
             }
+    }
+
+    val dailyReportPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                isExportingDailyReportPdf = true
+                dailyReportPdfMessage = null
+                var saved = false
+                try {
+                    val summaryRowIndices = dailySalesInvoiceSummaryRowIndices(rows.map { it.invoiceId })
+                    val reportRows = rows.mapIndexed { index, row ->
+                        DailySalesReportPdfRow(
+                            invoiceNumber = row.invoiceNumber,
+                            issuedAt = row.issuedAt,
+                            productName = row.productName,
+                            productCode = row.productCode,
+                            quantity = row.quantity,
+                            unitName = row.unitName,
+                            netSales = row.netSales,
+                            profit = row.profit,
+                            currencyCode = row.currencyCode,
+                            customerName = row.customerName,
+                            remaining = row.remaining,
+                            expenses = if (index in summaryRowIndices) row.expenses else "—",
+                            note = row.note
+                        )
+                    }
+                    DailySalesReportPdfExporter.write(
+                        context = context,
+                        destination = uri,
+                        dayLabel = dayLabel,
+                        weekdayLabel = weekdayLabel,
+                        operationCount = operationCount,
+                        salesTotals = salesTotals,
+                        profitTotals = profitTotals,
+                        expenseTotals = expenseTotals,
+                        rows = reportRows
+                    )
+                    saved = true
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newUri(context.contentResolver, "Good Girl PDF", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(
+                        Intent.createChooser(shareIntent, "مشاركة تقرير المبيعات اليومية")
+                    )
+                    dailyReportPdfMessage = "تم حفظ التقرير وفتح قائمة المشاركة."
+                } catch (error: Exception) {
+                    dailyReportPdfMessage = if (saved) {
+                        "تم حفظ ملف PDF، لكن تعذّر فتح المشاركة: " + (error.message ?: "خطأ غير معروف")
+                    } else {
+                        error.message ?: "تعذر إنشاء تقرير PDF"
+                    }
+                } finally {
+                    isExportingDailyReportPdf = false
+                }
+            }
+        } else {
+            dailyReportPdfMessage = "تم إلغاء حفظ التقرير."
+        }
     }
 
     Column(
@@ -7347,10 +7417,28 @@ private fun DailySalesScreen(
                     Text("إجمالي الأرباح: ${formatCurrencyTotals(profitTotals)}")
                     Text("إجمالي المصروفات: ${formatCurrencyTotals(expenseTotals)}")
                     Text("تظل كل عملة منفصلة في العرض.")
+                    dailyReportPdfMessage?.let {
+                        Text(
+                            it,
+                            color = if (it.startsWith("تم")) SoftGreen else SoftRed,
+                            fontSize = 11.sp
+                        )
+                    }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDailyReport = false }) { Text("إغلاق") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        enabled = !isExportingDailyReportPdf,
+                        onClick = {
+                            val dateSuffix = dayLabel.replace("/", "")
+                            dailyReportPdfLauncher.launch("GoodGirl_DailySales_" + dateSuffix + ".pdf")
+                        }
+                    ) {
+                        Text(if (isExportingDailyReportPdf) "جارٍ تجهيز PDF..." else "حفظ ومشاركة PDF")
+                    }
+                    TextButton(onClick = { showDailyReport = false }) { Text("إغلاق") }
+                }
             }
         )
     }
