@@ -7274,7 +7274,7 @@ private fun DailySalesScreen(
                     color = MutedText,
                     fontSize = 11.sp
                 )
-                Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("daily-sales-entry-table-scroll")) {
+                Column(Modifier.fillMaxWidth().testTag("daily-sales-entry-table-scroll").horizontalScroll(rememberScrollState())) {
                     Column(Modifier.width(960.dp)) {
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(vertical = 10.dp),
