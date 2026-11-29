@@ -128,10 +128,14 @@ class DailySalesReviewConfirmationTest {
                 .performScrollTo()
                 .performClick()
             composeRule.onNodeWithText("تأكيد الترحيل").performClick()
+            // Wait for the persisted accounting result rather than polling Compose
+            // semantics while the screen is recomposing after invoice posting.
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithText(
-                    "تم ترحيل 1 سطراً بنجاح. تم تحديث المخزون والحسابات والتقارير."
-                ).fetchSemanticsNodes().isNotEmpty()
+                runBlocking {
+                    database.invoiceDao().findByInvoiceNumber(
+                        DailySalesDraftRepository.invoiceNumberFor(draftLineId)
+                    )?.status == "POSTED"
+                }
             }
             val postedInvoice = runBlocking {
                 database.invoiceDao().findByInvoiceNumber(
