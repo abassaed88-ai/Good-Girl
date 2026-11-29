@@ -7267,7 +7267,7 @@ private fun DailySalesScreen(
                     color = MutedText,
                     fontSize = 11.sp
                 )
-                Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("daily-sales-entry-table-scroll")) {
                     Column(Modifier.width(960.dp)) {
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(vertical = 10.dp),
@@ -7363,7 +7363,7 @@ private fun DailySalesScreen(
                             Box(Modifier.width(140.dp).padding(horizontal = 4.dp, vertical = 8.dp)) {
                                 TextButton(
                                     onClick = { inlinePartyMenuExpanded = true },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().testTag("daily-sales-customer-picker"),
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 2.dp)
                                 ) {
                                     Text(
@@ -7499,7 +7499,7 @@ private fun DailySalesScreen(
                     Button(
                         onClick = { addDailySalesDraftLine() },
                         enabled = isDraftLoaded && canPersistDraft && !isSaving && selectedProduct?.isActive == true && selectedUnit != null,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).testTag("daily-sales-add-line")
                     ) { Text(if (editingDraftLineId == null) "إضافة السطر" else "حفظ التعديل") }
                     TextButton(onClick = { showMaterialPicker = true }, modifier = Modifier.weight(1f)) { Text("اختيار مادة") }
                 }
@@ -7818,7 +7818,7 @@ private fun DailySalesScreen(
                     Text("العملة: ${selectedProduct?.priceCurrencyCode ?: currentCurrencyCode}. العملة مرتبطة بتسعير المادة حالياً، لذلك لا نبدّلها هنا حتى لا تختلط كلفة المادة بعملة الفاتورة.", color = MutedText, fontSize = 11.sp)
                     Material3OutlinedTextField(value = salePrice, onValueChange = { salePrice = it }, modifier = Modifier.fillMaxWidth(), label = { Text("سعر المبيع للوحدة المحددة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                     Material3OutlinedTextField(value = lineDiscount, onValueChange = { lineDiscount = it }, modifier = Modifier.fillMaxWidth(), label = { Text("الخصم (اختياري)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                    Material3OutlinedTextField(value = effectivePaidAmount, onValueChange = { paidAmount = it; paidAmountTouched = true }, modifier = Modifier.fillMaxWidth(), label = { Text("المبلغ المقبوض") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    Material3OutlinedTextField(value = effectivePaidAmount, onValueChange = { paidAmount = it; paidAmountTouched = true }, modifier = Modifier.fillMaxWidth().testTag("daily-sales-paid-amount"), label = { Text("المبلغ المقبوض") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                     if (selectedProduct?.priceCurrencyCode == "USD") {
                         Material3OutlinedTextField(value = exchangeRate, onValueChange = { exchangeRate = it }, modifier = Modifier.fillMaxWidth(), label = { Text("سعر صرف الدولار مقابل الليرة") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                     }
