@@ -1,6 +1,7 @@
 package com.goodgirl.accounting
 
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -50,6 +51,7 @@ class DailySalesScreenScreenshotTest {
         assertTrue("Screenshot directory must be available", directory.exists() || directory.mkdirs())
 
         val output = File(directory, fileName)
+        Log.i("GoodGirlVisualCapture", "Saving $fileName to ${output.absolutePath}")
         output.outputStream().use { stream ->
             assertTrue(
                 "PNG screenshot must be written",
