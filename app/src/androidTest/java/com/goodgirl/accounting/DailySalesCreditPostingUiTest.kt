@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -116,6 +117,14 @@ class DailySalesCreditPostingUiTest {
             composeRule.waitForIdle()
 
             // The customer column is farther along the wide RTL entry row.
+            val entryViewportWidth = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .fetchSemanticsNode().boundsInRoot.width
+            val screenRootWidth = composeRule.onRoot()
+                .fetchSemanticsNode().boundsInRoot.width
+            assertTrue(
+                "The entry-table gesture target must be the clipped phone viewport",
+                entryViewportWidth > 0f && entryViewportWidth < screenRootWidth
+            )
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                 .performScrollTo()
                 .performTouchInput {
