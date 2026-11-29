@@ -381,7 +381,9 @@ private fun GoodGirlApp() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = 80.dp)
+                        // Material3 NavigationBar measures taller than 80dp with its label/icon layout.
+                        // Keep the active page fully above it so bottom-most buttons remain tappable.
+                        .padding(bottom = 112.dp)
                         .testTag("active-page-$activePage")
                 ) {
                     when (activePage) {
