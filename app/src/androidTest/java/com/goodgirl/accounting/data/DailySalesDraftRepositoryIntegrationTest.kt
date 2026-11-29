@@ -266,7 +266,7 @@ class DailySalesDraftRepositoryIntegrationTest {
             assertEquals(customer.id, invoiceReceivable.single().partyId)
             assertDecimal("30", invoiceReceivable.single().amount)
 
-            val customerBalance = PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
+            val customerBalance = com.goodgirl.accounting.domain.PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
             assertDecimal("30", customerBalance.getValue("SYP").toPlainString())
             assertTrue(repository.loadSnapshot().lines.isEmpty())
         } finally {
