@@ -9,13 +9,11 @@ gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
   -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.DailySalesReviewConfirmationTest
 daily_sales_test_status=$?
 
-if [ "$daily_sales_test_status" -eq 0 ]; then
-  gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
-    -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.PartyStatementPaymentUiTest
-  party_statement_test_status=$?
-else
-  party_statement_test_status=0
-fi
+# Run the second focused class even when the first one fails so both
+# regression results are available in the same CI attempt.
+gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.PartyStatementPaymentUiTest
+party_statement_test_status=$?
 
 if [ "$daily_sales_test_status" -ne 0 ] || [ "$party_statement_test_status" -ne 0 ]; then
   echo "::error::Focused Android UI tests failed (daily sales=$daily_sales_test_status, supplier statement=$party_statement_test_status)"
