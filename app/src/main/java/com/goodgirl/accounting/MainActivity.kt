@@ -5970,6 +5970,8 @@ private fun DailySalesScreen(
     var showDailySalesBarcodeScanner by remember { mutableStateOf(false) }
     var headerMenuExpanded by remember { mutableStateOf(false) }
     var newCustomerName by remember { mutableStateOf("") }
+    var postedSalesSearchQuery by remember { mutableStateOf("") }
+    var showDailyReport by remember { mutableStateOf(false) }
 
     LaunchedEffect(database) {
         try {
@@ -6506,6 +6508,12 @@ private fun DailySalesScreen(
             .sortedByDescending { it.issuedAt }
             .toList()
     }
+    val filteredRows = remember(rows, postedSalesSearchQuery) {
+        val query = postedSalesSearchQuery.trim()
+        if (query.isBlank()) rows else rows.filter { row ->
+            row.productName.contains(query, ignoreCase = true) || row.invoiceNumber.contains(query, ignoreCase = true)
+        }
+    }
     val salesTotals = remember(rows) {
         rows.groupBy { it.currencyCode }.mapValues { (_, items) ->
             items.fold(BigDecimal.ZERO) { total, row -> total.add(row.netSales) }
@@ -6647,6 +6655,26 @@ private fun DailySalesScreen(
                 }
             }
         }
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-actions"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = { showMaterialPicker = true }, modifier = Modifier.testTag("daily-sales-new-sale")) {
+                Text("بيع جديد")
+            }
+            OutlinedButton(onClick = { showDailyReport = true }, modifier = Modifier.testTag("daily-sales-report")) {
+                Text("تقرير اليوم")
+            }
+            androidx.compose.material3.OutlinedTextField(
+                value = postedSalesSearchQuery,
+                onValueChange = { postedSalesSearchQuery = it },
+                modifier = Modifier.weight(1f).testTag("daily-sales-posted-search"),
+                label = { Text("بحث بالاسم أو الكود") },
+                singleLine = true
+            )
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -7052,12 +7080,12 @@ private fun DailySalesScreen(
         }
 
         Text(
-            "دفتر المبيعات اليومي (" + rows.size + " سطر)",
+            "دفتر المبيعات اليومي (" + filteredRows.size + " من " + rows.size + " سطر)",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = Ink
         )
-        if (rows.isEmpty()) {
+        if (filteredRows.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = CardSurface)
@@ -7097,7 +7125,7 @@ private fun DailySalesScreen(
                             Text("مصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("ملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
                         }
-                        rows.forEachIndexed { index, row ->
+                        filteredRows.forEachIndexed { index, row ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -7175,7 +7203,7 @@ private fun DailySalesScreen(
                                     maxLines = 3
                                 )
                             }
-                            if (index < rows.lastIndex) {
+                            if (index < filteredRows.lastIndex) {
                                 androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
                         }
@@ -7215,6 +7243,26 @@ private fun DailySalesScreen(
             "كل مبيعة تُحفظ كفاتورة بيع عادية من سطر واحد؛ لذلك تُحدّث المخزون وكشف الحساب والصندوق والتقارير من مصدر واحد دون تكرار.",
             color = MutedText,
             fontSize = 12.sp
+        )
+    }
+
+    if (showDailyReport) {
+        AlertDialog(
+            onDismissRequest = { showDailyReport = false },
+            title = { Text("تقرير المبيعات اليومية") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("التاريخ: $dayLabel · $weekdayLabel")
+                    Text("عدد العمليات: ${rows.size}")
+                    Text("إجمالي المبيعات: ${formatCurrencyTotals(salesTotals)}")
+                    Text("إجمالي الأرباح: ${formatCurrencyTotals(profitTotals)}")
+                    Text("إجمالي المصروفات: ${formatCurrencyTotals(expenseTotals)}")
+                    Text("تظل كل عملة منفصلة في العرض.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDailyReport = false }) { Text("إغلاق") }
+            }
         )
     }
 
