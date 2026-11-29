@@ -3,6 +3,26 @@
 # and preserve the Gradle test exit code in this one shell process.
 set +e
 
+# Validate the two previously blocked user flows first. Only proceed to the full
+# Android instrumentation suite when both focused classes pass.
+gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.DailySalesReviewConfirmationTest
+daily_sales_test_status=$?
+
+if [ "$daily_sales_test_status" -eq 0 ]; then
+  gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace \
+    -Pandroid.testInstrumentationRunnerArguments.class=com.goodgirl.accounting.PartyStatementPaymentUiTest
+  party_statement_test_status=$?
+else
+  party_statement_test_status=0
+fi
+
+if [ "$daily_sales_test_status" -ne 0 ] || [ "$party_statement_test_status" -ne 0 ]; then
+  echo "::error::Focused Android UI tests failed (daily sales=$daily_sales_test_status, supplier statement=$party_statement_test_status)"
+  exit 1
+fi
+
+echo "Both focused Android UI test classes passed; starting the complete instrumentation suite."
 gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace
 test_status=$?
 
