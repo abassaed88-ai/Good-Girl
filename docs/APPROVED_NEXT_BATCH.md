@@ -144,3 +144,26 @@ User approved combining the two reference screenshots into one integrated Daily 
 - Visual acceptance: before APK delivery, compare actual screenshots against this combined target on the intended phone viewport. Confirm the ledger remains visibly a table, entry controls are usable, header and totals fit, RTL ordering is correct, and navigation/action buttons work. Automated test success is necessary but not sufficient.
 
 This combined reference is approved by the user as the definitive design target for the Daily Sales screen.
+
+
+## 18. Approved complete Daily Sales screen design (user-approved image) — 2026-11-29
+
+The user explicitly approved the latest combined preview image as the visual and functional design target for Daily Sales. The target is a complete screen and workflow, not merely general styling.
+
+### Screen structure and visual hierarchy
+- Arabic RTL screen with a teal/blue header: back navigation, date/calendar and weekday, Daily Sales title and cart icon, Good Girl brand mark, home, and menu.
+- Action row: prominent New Sale button; Daily Report action; search by item name or code; date selector. Buttons and fields should be clearly differentiated and sized for touch.
+- Main ledger: visible spreadsheet-like grid with RTL item sequence, item name, quantity, sale price, profit, customer/debt status, expenses, notes, and row actions. Use clear column headings, borders, row alignment, legible type and restrained alternating light row backgrounds. Row edit and delete controls are visible; deletion asks for confirmation.
+- Recorded sales are displayed in the table. New sales entered below/within the same screen become ledger rows; do not create a separate duplicate record or double-entry workflow.
+- Entry workspace integrated with ledger: searchable/selectable item list with barcode action; quantity control with plus/minus; product-configured unit choices (not generic fixed units); manual sale-price field; currency choice for Syrian pound or USD as supported; confirm/cancel. Validate fields and give visible feedback. Confirmation should commit the sale once, with links to inventory, customer/supplier accounting as applicable, and reports.
+- Summary area: currency-aware total sales, profit, expenses, and operation count; do not silently combine different currencies without conversion/labeling. Include invoice print and report share actions in their designated area.
+- Bottom navigation for home, settings, reports, accounts, purchases, inventory, and daily sales, with current section highlighted; floating calculator shortcut; prominent Add Line action where shown in reference.
+- Colors: light background icy/light blue, white table/cards, teal/turquoise header and primary controls, mint summary strip; dark mode navy/blue surfaces with turquoise accents. Avoid yellow/orange and deprecated mint/rose palettes.
+
+### Complete implementation and visual acceptance (not styling-only)
+- Implement and verify functional behavior of date selection, search, daily report, add sale, item/unit/quantity/price/currency entry, commit/cancel, editing, deletion confirmation, totals, print/share, calculator, and navigation. Confirm persistence and offline behavior where applicable, and verify correct inventory/accounting/report linkage without duplicate transactions.
+- Preserve existing core accounting data/business logic and avoid breaking related screens.
+- Before release, capture real screenshots at a phone viewport and compare against the user-approved preview: header and actions, RTL table and column layout, entry workspace, summaries, navigation, touch-targets, overflow/scroll, contrast and spacing. Fix material visual mismatches and retest.
+- Acceptance requires both automated tests and visual review. Passing CI or building an APK alone does not count as design acceptance. No APK should be presented as matching this target until the actual screen has been inspected.
+
+This section is approved by the user and is the definitive complete-screen target for Daily Sales, together with section 17's combined ledger/entry workflow and the earlier detailed accounting requirements.
