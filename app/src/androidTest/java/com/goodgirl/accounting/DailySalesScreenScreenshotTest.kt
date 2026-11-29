@@ -117,8 +117,10 @@ class DailySalesScreenScreenshotTest {
                 "The ledger gesture target must be the clipped phone viewport, not the full-width content",
                 ledgerViewportWidth > 0f && ledgerViewportWidth < screenRootWidth
             )
+            // The table is RTL: the initial scroll position is at the RTL leading edge,
+            // so drag right to reveal the opposite set of columns.
             composeRule.onNodeWithTag("daily-sales-ledger-scroll")
-                .performTouchInput { swipeLeft() }
+                .performTouchInput { swipeRight() }
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("daily-sales-table-header").assertIsDisplayed()
             val ledger = saveScreenshot("daily-sales-ledger.png")
