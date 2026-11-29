@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.pressBack
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -115,6 +116,9 @@ class DailySalesHeaderReferenceTest {
 
         composeRule.onNodeWithTag("daily-sales-posted-search")
             .performTextInput("NO_MATCHING_DAILY_SALES_983245")
+        // Dismiss the IME so it does not cover the ledger header during assertions.
+        composeRule.pressBack()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("daily-sales-table-header")
             .performScrollTo()
