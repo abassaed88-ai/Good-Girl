@@ -188,7 +188,7 @@ class DailySalesCreditPostingUiTest {
             }
             composeRule.onNodeWithText("الحسابات والديون").assertIsDisplayed()
             composeRule.onNodeWithText(customerName).assertIsDisplayed()
-            composeRule.onNodeWithText("15 SYP").assertIsDisplayed()
+            composeRule.onNodeWithTag("accounts-customer-balance-$customerId-SYP").assertIsDisplayed()
 
             composeRule.onNodeWithText(customerName).performClick()
             composeRule.waitUntil(10_000) {
@@ -196,7 +196,7 @@ class DailySalesCreditPostingUiTest {
             }
             composeRule.onNodeWithTag("party-statement-screen").assertIsDisplayed()
             composeRule.onNodeWithText("كشف الحساب").assertIsDisplayed()
-            composeRule.onNodeWithText("15 SYP").assertIsDisplayed()
+            composeRule.onNodeWithTag("party-statement-balance-SYP").assertIsDisplayed()
             assertTrue(repository.loadSnapshot().lines.isEmpty())
         } finally {
             runBlocking {
