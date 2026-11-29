@@ -1768,6 +1768,7 @@ private fun InvoiceManagementScreen(
     val barcodeRepository = remember(database) { ProductBarcodeRepository(database) }
     val productRepository = remember(database) { ProductRepository(database) }
     val products by database.productDao().observeActiveProducts().collectAsState(initial = emptyList())
+    val allProducts by database.productDao().observeAllProducts().collectAsState(initial = emptyList())
     val partyKind = if (kind == "SALE") "CUSTOMER" else "SUPPLIER"
     val parties by database.partyDao().observeByKind(partyKind).collectAsState(initial = emptyList())
     val invoices by repository.observeInvoices().collectAsState(initial = emptyList())
@@ -5820,6 +5821,7 @@ private data class DailySaleRow(
     val netSales: BigDecimal,
     val profit: BigDecimal,
     val customerName: String,
+    val remaining: String,
     val expenses: String,
     val note: String
 )
@@ -6495,7 +6497,7 @@ private fun DailySalesScreen(
                         invoiceNumber = invoice.invoiceNumber,
                         issuedAt = invoice.issuedAt,
                         productName = line.productNameSnapshot,
-                        productCode = products.firstOrNull { it.id == line.productId }?.sku.orEmpty(),
+                        productCode = allProducts.firstOrNull { it.id == line.productId }?.sku.orEmpty(),
                         quantity = line.quantity,
                         unitName = line.unitSnapshot,
                         unitPrice = line.unitPriceSnapshot,
@@ -6504,6 +6506,7 @@ private fun DailySalesScreen(
                         profit = netSales.subtract(cost),
                         customerName = customers.firstOrNull { it.id == invoice.partyId }?.name
                             ?: if (invoice.partyId == null) "نقدي" else "عميل غير متاح",
+                        remaining = invoice.remaining,
                         expenses = if (expensesByCurrency.isEmpty()) "—" else formatCurrencyTotals(expensesByCurrency),
                         note = invoice.note
                     )
@@ -6850,14 +6853,22 @@ private fun DailySalesScreen(
                                     textAlign = TextAlign.Center,
                                     maxLines = 2
                                 )
-                                Text(
-                                    row.customerName,
+                                Column(
                                     modifier = Modifier.width(140.dp).padding(horizontal = 4.dp),
-                                    color = Ink,
-                                    fontSize = 10.sp,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2
-                                )
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(row.customerName, color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
+                                    val remainingAmount = row.remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                                    Text(
+                                        if (remainingAmount > BigDecimal.ZERO) "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
+                                        else if (row.customerName == "نقدي") "نقدي" else "مسدد",
+                                        color = if (remainingAmount > BigDecimal.ZERO) SoftRed else SoftGreen,
+                                        fontSize = 8.sp,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 1
+                                    )
+                                }
                                 Text(
                                     row.expenses,
                                     modifier = Modifier.width(90.dp).padding(horizontal = 4.dp),
