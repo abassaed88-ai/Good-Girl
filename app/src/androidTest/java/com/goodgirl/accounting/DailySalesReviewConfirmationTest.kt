@@ -1,6 +1,7 @@
 package com.goodgirl.accounting
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -135,9 +136,13 @@ class DailySalesReviewConfirmationTest {
                         .fetchSemanticsNodes().isNotEmpty()
                 }
             } catch (failure: Exception) {
-                composeRule.onRoot(useUnmergedTree = true)
-                    .printToLog("DailySalesReviewDialogAfterClick")
-                throw failure
+                val tree = dumpSemanticsTree(
+                    composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+                )
+                throw AssertionError(
+                    "Daily sales review dialog missing after tap. Semantics tree:\n$tree",
+                    failure
+                )
             }
             composeRule.onNodeWithTag("daily-sales-review-dialog").assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-review-title").assertIsDisplayed()
@@ -186,4 +191,16 @@ class DailySalesReviewConfirmationTest {
             }
         }
     }
+
+    private fun dumpSemanticsTree(node: SemanticsNode, depth: Int = 0): String =
+        buildString {
+            append("  ".repeat(depth))
+            append("id=").append(node.id)
+                .append(" bounds=").append(node.boundsInRoot)
+                .append(" config=").append(node.config)
+                .append('\n')
+            node.children.forEach { child ->
+                append(dumpSemanticsTree(child, depth + 1))
+            }
+        }
 }
