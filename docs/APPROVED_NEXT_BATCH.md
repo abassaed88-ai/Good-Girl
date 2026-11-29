@@ -235,3 +235,22 @@ Do not move to Stage 3 until the Stage 2 acceptance criteria and tests are recor
 - Correction now moved the tag outside the horizontal-scroll modifier and added a viewport-bound assertion before swiping. The test still requires genuinely distinct screenshot pixels; no assertion was removed or weakened.
 - Unit tests in #608: 252 passed, 0 failures/errors/skips. Room schema generation/upload succeeded. APK build was correctly skipped after the Android test failure.
 - Stage 2 remains **قيد الاختبار** pending a clean run with all 93 Android tests passing, three valid distinct PNG screenshots, and inspection of those screenshots.
+
+#### Stage 2 — actual-device acceptance feedback and credit-account regression (2026-11-29)
+
+The following results were reported by the user after installing and testing the app on an Android phone. They are user-device acceptance evidence for the exercised flows, not a claim that every edge case is covered:
+
+- **Backup and restore:** creating a backup and restoring it both succeeded.
+- **Sales posting:** creating and posting sales succeeded; inventory movements and reports updated from the posted sales as expected.
+- **Credit sale from Daily Sales:** the sale row was added and posted, but the amount was **not reflected in the customer's account**. This is a confirmed user-reported functional defect and remains open; do not mark customer credit accounting accepted.
+- **Sale price editing:** succeeded.
+- **Settings and appearance:** light/dark theme switching succeeded; palette changes (pink, mint, blue) succeeded; font-size changes succeeded.
+
+Additional verification and regression coverage:
+
+- CI #611 (46313102016) completed successfully on commit 2c197c36d95ab79480f40926826a9e09ecdc36d3: unit tests, all 95 Android instrumentation tests, Debug APK build and artifact upload passed. This predates the new credit-account regression coverage and does not override the user's reported defect.
+- Source inspection found the expected data path in place: a daily-sale draft line carries customerId; posting passes it to the invoice; an unpaid posted sale is expected to create a RECEIVABLE ledger entry for the same party; customer statements calculate that entry as an amount owed to the shop. The existing tests did not cover this complete Daily Sales credit path.
+- Added creditSaleFromDailySalesDraftIsAddedToSelectedCustomerStatement to DailySalesDraftRepositoryIntegrationTest. It saves a customer-linked draft, posts it, and asserts invoice party ID, receivable ledger linkage, and the resulting customer balance.
+- Added test tags for the customer picker, paid amount, add-row action and horizontal entry-table viewport, plus DailySalesCreditPostingUiTest to exercise the complete UI path: choose a product, set received amount to zero, choose a customer, add the row, confirm posting, and verify the customer receivable.
+- The latest development commit for this coverage is eb47d8bfdece7e46afd0505e0873e9ba851a3d5e. CI #616 (46316865627) is the validating run for that commit; its status at the time of this note is **in progress**, so the new regression has not yet been declared passing.
+- Continue on this development branch only. Keep the customer's credit-account issue open until the UI regression passes and the real cause is identified/fixed, then verify the corrected APK. main remains untouched.
