@@ -109,14 +109,21 @@ jobs:
             gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace
             test_status=$?
             mkdir -p app/build/reports/daily-sales-screenshot
-            adb shell find /sdcard/Android/data -type f -name 'daily-sales-screen.png' -print > /tmp/goodgirl-screen-path.txt
-            adb shell find /sdcard/Android/data -type f -name 'daily-sales-ledger.png' -print > /tmp/goodgirl-ledger-path.txt
-            screen_path=$(tr -d '\r' < /tmp/goodgirl-screen-path.txt | head -n 1)
-            ledger_path=$(tr -d '\r' < /tmp/goodgirl-ledger-path.txt | head -n 1)
-            echo "Found screen path: $screen_path"
-            echo "Found ledger path: $ledger_path"
-            if [ -n "$screen_path" ]; then adb pull "$screen_path" app/build/reports/daily-sales-screenshot/daily-sales-screen.png; screen_status=$?; else screen_status=1; fi
-            if [ -n "$ledger_path" ]; then adb pull "$ledger_path" app/build/reports/daily-sales-screenshot/daily-sales-ledger.png; ledger_status=$?; else ledger_status=1; fi
+            # The screenshot test writes to the app's private files directory.
+            # Pull via run-as to avoid scoped-storage path discovery on newer Android versions.
+            if adb exec-out run-as com.goodgirl.accounting cat files/daily-sales-screen.png > app/build/reports/daily-sales-screenshot/daily-sales-screen.png; then
+              screen_status=0
+            else
+              screen_status=1
+            fi
+            if adb exec-out run-as com.goodgirl.accounting cat files/daily-sales-ledger.png > app/build/reports/daily-sales-screenshot/daily-sales-ledger.png; then
+              ledger_status=0
+            else
+              ledger_status=1
+            fi
+            if [ "$screen_status" -eq 0 ] && [ ! -s app/build/reports/daily-sales-screenshot/daily-sales-screen.png ]; then screen_status=1; fi
+            if [ "$ledger_status" -eq 0 ] && [ ! -s app/build/reports/daily-sales-screenshot/daily-sales-ledger.png ]; then ledger_status=1; fi
+            echo "Screenshot export status: screen=$screen_status ledger=$ledger_status"
             if [ "$test_status" -ne 0 ]; then
               echo "Android instrumentation tests failed with exit code $test_status; preserving screenshots and reports."
               exit "$test_status"
