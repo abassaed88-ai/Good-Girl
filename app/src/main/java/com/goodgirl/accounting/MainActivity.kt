@@ -7601,6 +7601,7 @@ private fun DailySalesScreen(
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
+                        modifier = Modifier.testTag("daily-sales-report-pdf"),
                         enabled = !isExportingDailyReportPdf,
                         onClick = {
                             val dateSuffix = dayLabel.replace("/", "")
