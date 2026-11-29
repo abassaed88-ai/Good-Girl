@@ -1,0 +1,204 @@
+package com.goodgirl.accounting
+
+import androidx.room.withTransaction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.goodgirl.accounting.data.DailySalesDraftRepository
+import com.goodgirl.accounting.data.PartyRepository
+import com.goodgirl.accounting.data.local.AccountingDatabase
+import com.goodgirl.accounting.data.local.ProductEntity
+import com.goodgirl.accounting.data.local.ProductUnitEntity
+import com.goodgirl.accounting.domain.PartyBalanceCalculator
+import java.math.BigDecimal
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class DailySalesCreditPostingUiTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun selectingCustomerInDailySalesAndPostingCreditUpdatesCustomerAccount() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = AccountingDatabase.getInstance(context)
+        val repository = DailySalesDraftRepository(database)
+        val suffix = UUID.randomUUID().toString().replace("-", "").take(12)
+        val productId = "credit-ui-product-$suffix"
+        val customerName = "عميل اختبار آجل $suffix"
+        val productName = "مادة اختبار آجل $suffix"
+        val customerId: String
+        var invoiceNumber = ""
+
+        try {
+            runBlocking {
+                repository.clearDraft()
+                database.productDao().insert(
+                    ProductEntity(
+                        id = productId,
+                        sku = "CREDIT-UI-$suffix",
+                        name = productName,
+                        baseUnit = "قطعة",
+                        purchaseCost = "5",
+                        salePrice = "15",
+                        priceCurrencyCode = "SYP",
+                        stockQuantity = "10",
+                        createdAt = System.currentTimeMillis(),
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+                database.productUnitDao().insert(
+                    ProductUnitEntity(
+                        id = "credit-ui-unit-$suffix",
+                        productId = productId,
+                        unitName = "قطعة",
+                        baseFactor = "1",
+                        isBaseUnit = true
+                    )
+                )
+                PartyRepository(database).saveParty(
+                    id = null,
+                    kind = "CUSTOMER",
+                    name = customerName,
+                    phone = "",
+                    address = "",
+                    note = "عميل اختبار تلقائي للمبيع الآجل",
+                    openingBalance = "0",
+                    currencyCode = "SYP",
+                    openingExchangeRate = "1"
+                )
+            }
+            customerId = runBlocking {
+                database.partyDao().getAll().single { it.name == customerName }.id
+            }
+
+            composeRule.onNodeWithText("المبيعات اليومية")
+                .performScrollTo()
+                .performClick()
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithTag("daily-sales-header")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+
+            composeRule.onNodeWithTag("daily-sales-new-sale").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("daily-sales-product-search")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText(productName).performClick()
+            composeRule.waitForIdle()
+
+            // Set the received amount to zero, making this an actual credit sale.
+            composeRule.onNodeWithText("خصم / قبض")
+                .performScrollTo()
+                .performClick()
+            composeRule.onNodeWithTag("daily-sales-paid-amount")
+                .performTextReplacement("0")
+            composeRule.onNodeWithText("حفظ").performClick()
+            composeRule.waitForIdle()
+
+            // The customer column is farther along the wide RTL entry row.
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performScrollTo()
+                .performTouchInput {
+                    repeat(3) { swipeRight() }
+                }
+            composeRule.onNodeWithTag("daily-sales-customer-picker")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .performClick()
+            composeRule.onNodeWithText(customerName).performClick()
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag("daily-sales-add-line")
+                .performScrollTo()
+                .performClick()
+
+            composeRule.waitUntil(15_000) {
+                runBlocking {
+                    repository.loadSnapshot().lines.singleOrNull()?.let { line ->
+                        line.customerId == customerId &&
+                            BigDecimal(line.paidAmount).compareTo(BigDecimal.ZERO) == 0
+                    } == true
+                }
+            }
+            val savedLine = runBlocking { repository.loadSnapshot().lines.single() }
+            invoiceNumber = DailySalesDraftRepository.invoiceNumberFor(savedLine.id)
+            assertEquals(customerId, savedLine.customerId)
+            assertEquals(0, BigDecimal(savedLine.paidAmount).compareTo(BigDecimal.ZERO))
+
+            composeRule.onNodeWithTag("daily-sales-review-lines")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .performClick()
+            composeRule.onNodeWithText("تأكيد الترحيل")
+                .performScrollTo()
+                .performClick()
+
+            composeRule.waitUntil(20_000) {
+                runBlocking {
+                    database.invoiceDao().findByInvoiceNumber(invoiceNumber)?.status == "POSTED" &&
+                        repository.loadSnapshot().lines.isEmpty()
+                }
+            }
+
+            val invoice = runBlocking { database.invoiceDao().findByInvoiceNumber(invoiceNumber) }
+            assertNotNull(invoice)
+            assertEquals(customerId, invoice!!.partyId)
+            assertEquals("15", invoice.total)
+            assertEquals("0", invoice.paid)
+            assertEquals("15", invoice.remaining)
+
+            val customerEntries = runBlocking {
+                database.ledgerDao().getForParty(customerId)
+            }
+            val saleBalance = customerEntries.single {
+                it.sourceType == "SALE_INVOICE_BALANCE" &&
+                    it.sourceId == invoice.id &&
+                    it.entryType == "RECEIVABLE"
+            }
+            assertEquals(customerId, saleBalance.partyId)
+            assertEquals("15", saleBalance.amount)
+            val balance = PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
+            assertEquals(0, BigDecimal("15").compareTo(balance.getValue("SYP")))
+            assertTrue(repository.loadSnapshot().lines.isEmpty())
+        } finally {
+            runBlocking {
+                repository.clearDraft()
+                cleanupDailySalesTestFixture(
+                    database = database,
+                    productId = productId,
+                    invoiceNumber = invoiceNumber
+                )
+                database.withTransaction {
+                    val sql = database.openHelper.writableDatabase
+                    sql.execSQL(
+                        "DELETE FROM ledger_entries WHERE partyId = ?",
+                        arrayOf(if (::customerId.isInitialized) customerId else "")
+                    )
+                    sql.execSQL(
+                        "DELETE FROM parties WHERE id = ?",
+                        arrayOf(if (::customerId.isInitialized) customerId else "")
+                    )
+                }
+            }
+        }
+    }
+}
