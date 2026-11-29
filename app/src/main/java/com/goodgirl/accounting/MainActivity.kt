@@ -3594,7 +3594,7 @@ private fun AccountsAndDebtsScreen(
                         balances.forEach { (currency, amount) ->
                             Text(
                                 amount.stripTrailingZeros().toPlainString() + " " + currency,
-                                modifier = Modifier.testTag("accounts-customer-balance-\${party.id}-$currency"),
+                                modifier = Modifier.testTag("accounts-customer-balance-${party.id}-$currency"),
                                 color = BrandBlue,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
