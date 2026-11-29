@@ -7351,7 +7351,7 @@ private fun DailySalesScreen(
                                         )
                                         TextButton(
                                             onClick = { showSaleEditor = true },
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier.fillMaxWidth().testTag("daily-sales-discount-received-editor"),
                                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 0.dp)
                                         ) { Text("خصم / قبض", fontSize = 9.sp) }
                                     }
