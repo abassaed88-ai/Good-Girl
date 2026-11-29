@@ -541,7 +541,10 @@ private fun GoodGirlApp() {
                     onOpenStatement = { partyId ->
                         statementPartyId = partyId
                         statementReturnPage = "parties"
-                        requestNavigation("statement")
+                        // PartyManagementScreen blocks this callback while its form is dirty.
+                        // Navigate directly so stale parent dirty-state cannot trap a clean statement tap.
+                        hasUnsavedChanges = false
+                        activePage = "statement"
                     },
                     onUnsavedChangesChanged = { hasUnsavedChanges = it }
                 )
@@ -4207,7 +4210,13 @@ private fun PartyManagementScreen(
                             Text(label + ": " + balance.stripTrailingZeros().toPlainString() + " " + currency, color = BrandBlue, fontSize = 12.sp)
                         }
                         TextButton(
-                            onClick = { onOpenStatement(party.id) },
+                            onClick = {
+                                if (hasUnsavedPartyChanges) {
+                                    message = "احفظ أو ألغِ البيانات الحالية قبل فتح كشف الحساب."
+                                } else {
+                                    onOpenStatement(party.id)
+                                }
+                            },
                             modifier = Modifier.testTag("party-statement-${party.id}")
                         ) { Text("كشف الحساب") }
                         if (party.note.isNotBlank()) Text("ملاحظة: " + party.note, color = MutedText, fontSize = 12.sp)
@@ -7515,7 +7524,7 @@ private fun DailySalesScreen(
                         onClick = { showDailySalesReview = true },
                         enabled = !isSaving && pendingDailySales.isNotEmpty() &&
                             editingDraftLineId == null && !hasIncompleteCurrentDailySale && isDraftPersisted,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-review-lines")
                     ) {
                         Text(
                             when {
