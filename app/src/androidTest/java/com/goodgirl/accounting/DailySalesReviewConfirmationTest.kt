@@ -3,6 +3,7 @@ package com.goodgirl.accounting
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -97,6 +98,8 @@ class DailySalesReviewConfirmationTest {
             )
         }
 
+        val storedDraft = runBlocking { repository.loadSnapshot() }
+        assertEquals(listOf(draftLineId), storedDraft.lines.map { it.id })
         val invoiceCountBefore = runBlocking { database.invoiceDao().getAllInvoices().size }
 
         try {
@@ -105,10 +108,21 @@ class DailySalesReviewConfirmationTest {
                 .performClick()
 
             composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithText("مراجعة السطور قبل الترحيل")
+                composeRule.onAllNodesWithTag("daily-sales-header")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText("مراجعة السطور قبل الترحيل")
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithText("مادة اختبار مراجعة الترحيل")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("مادة اختبار مراجعة الترحيل")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("daily-sales-review-lines")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("daily-sales-review-lines")
                 .performScrollTo()
                 .assertIsEnabled()
                 .performClick()
