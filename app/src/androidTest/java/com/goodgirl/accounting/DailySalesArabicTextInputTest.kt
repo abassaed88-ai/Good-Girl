@@ -1,7 +1,6 @@
 package com.goodgirl.accounting
 
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -61,9 +60,8 @@ class DailySalesArabicTextInputTest {
                 composeRule.onAllNodesWithTag("daily-sales-product-search")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            val searchField = composeRule.onNodeWithTag("daily-sales-product-search")
-            assertArabicCharactersAppearOneByOne(searchField, "عطر ورد")
-            searchField.performTextClearance()
+            assertArabicCharactersAppearOneByOne("daily-sales-product-search", "عطر ورد")
+            composeRule.onNodeWithTag("daily-sales-product-search").performTextClearance()
 
             composeRule.onNodeWithText("مادة اختبار الإدخال العربي")
                 .performClick()
@@ -88,9 +86,8 @@ class DailySalesArabicTextInputTest {
                 priceField.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
             )
 
-            val noteField = composeRule.onNodeWithTag("daily-sales-note")
-            noteField.performScrollTo().performClick()
-            assertArabicCharactersAppearOneByOne(noteField, "ملاحظة عربية")
+            composeRule.onNodeWithTag("daily-sales-note").performScrollTo()
+            assertArabicCharactersAppearOneByOne("daily-sales-note", "ملاحظة عربية")
         } finally {
             composeRule.waitForIdle()
             Thread.sleep(400)
@@ -102,15 +99,26 @@ class DailySalesArabicTextInputTest {
     }
 
     private fun assertArabicCharactersAppearOneByOne(
-        field: SemanticsNodeInteraction,
+        fieldTag: String,
         expected: String
     ) {
+        val field = composeRule.onNodeWithTag(fieldTag)
+        field.performScrollTo().performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag(fieldTag)
+                .fetchSemanticsNodes()
+                .any { it.config[SemanticsProperties.Focused] }
+        }
+
         var typed = ""
         expected.forEach { character ->
             typed += character
-            field.performTextInput(character.toString())
+            composeRule.onNodeWithTag(fieldTag).performTextInput(character.toString())
             composeRule.waitForIdle()
-            val visibleValue = field.fetchSemanticsNode()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag(fieldTag).fetchSemanticsNodes().isNotEmpty()
+            }
+            val visibleValue = composeRule.onNodeWithTag(fieldTag).fetchSemanticsNode()
                 .config[SemanticsProperties.EditableText]
                 .text
             assertEquals("Arabic input after '$character'", typed, visibleValue)
