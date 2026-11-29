@@ -199,7 +199,7 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithTag("party-statement-screen").assertIsDisplayed()
             composeRule.onNodeWithText("كشف الحساب").assertIsDisplayed()
             composeRule.onNodeWithTag("party-statement-balance-SYP").assertIsDisplayed()
-            assertTrue(repository.loadSnapshot().lines.isEmpty())
+            assertTrue(runBlocking { repository.loadSnapshot().lines.isEmpty() })
         } finally {
             runBlocking {
                 repository.clearDraft()
