@@ -1,6 +1,7 @@
 package com.goodgirl.accounting
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -109,6 +110,7 @@ class DailySalesReviewConfirmationTest {
             }
             composeRule.onNodeWithText("مراجعة السطور قبل الترحيل")
                 .performScrollTo()
+                .assertIsEnabled()
                 .performClick()
 
             composeRule.waitUntil(10_000) {
