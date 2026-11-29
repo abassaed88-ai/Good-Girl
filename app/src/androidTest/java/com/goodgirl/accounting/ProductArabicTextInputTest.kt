@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -50,8 +51,13 @@ class ProductArabicTextInputTest {
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("daily-sales-material-cell").performClick()
-        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("daily-sales-new-sale")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-product-search")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
 
         assertArabicCharactersAppearOneByOne(
             composeRule.onNodeWithTag("daily-sales-product-search"),

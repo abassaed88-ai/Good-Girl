@@ -132,9 +132,11 @@ class DailySalesReviewConfirmationTest {
             // semantics while the screen is recomposing after invoice posting.
             composeRule.waitUntil(15_000) {
                 runBlocking {
-                    database.invoiceDao().findByInvoiceNumber(
+                    val posted = database.invoiceDao().findByInvoiceNumber(
                         DailySalesDraftRepository.invoiceNumberFor(draftLineId)
                     )?.status == "POSTED"
+                    val draftCleared = repository.loadSnapshot().lines.isEmpty()
+                    posted && draftCleared
                 }
             }
             val postedInvoice = runBlocking {

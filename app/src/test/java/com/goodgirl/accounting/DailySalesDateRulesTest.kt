@@ -58,4 +58,19 @@ class DailySalesDateRulesTest {
         )
     }
 
+    @Test
+    fun invoiceSummaryUsesFirstRowInFilteredResults() {
+        assertEquals(
+            setOf(0, 1),
+            dailySalesInvoiceSummaryRowIndices(listOf("INV-100", "INV-200", "INV-100", "INV-200"))
+        )
+    }
+
+    @Test
+    fun invoiceSummarySkipsBlankInvoiceIdentifiers() {
+        assertEquals(
+            setOf(1, 3),
+            dailySalesInvoiceSummaryRowIndices(listOf("", "INV-100", " ", "INV-200"))
+        )
+    }
 }

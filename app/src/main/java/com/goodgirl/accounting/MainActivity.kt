@@ -5823,7 +5823,6 @@ private data class DailySaleRow(
     val customerName: String,
     val remaining: String,
     val expenses: String,
-    val showsInvoiceSummary: Boolean,
     val note: String
 )
 
@@ -6510,8 +6509,7 @@ private fun DailySalesScreen(
                         customerName = customers.firstOrNull { it.id == invoice.partyId }?.name
                             ?: if (invoice.partyId == null) "نقدي" else "عميل غير متاح",
                         remaining = invoice.remaining,
-                        expenses = if (index == 0 && expensesByCurrency.isNotEmpty()) formatCurrencyTotals(expensesByCurrency) else "—",
-                        showsInvoiceSummary = index == 0,
+                        expenses = if (expensesByCurrency.isNotEmpty()) formatCurrencyTotals(expensesByCurrency) else "—",
                         note = invoice.note
                     )
                 }
@@ -6529,6 +6527,9 @@ private fun DailySalesScreen(
                 row.productCode.contains(query, ignoreCase = true) ||
                 row.invoiceNumber.contains(query, ignoreCase = true)
         }
+    }
+    val invoiceSummaryRowIndices = remember(filteredRows) {
+        dailySalesInvoiceSummaryRowIndices(filteredRows.map { it.invoiceId })
     }
     val salesTotals = remember(rows) {
         rows.groupBy { it.currencyCode }.mapValues { (_, items) ->
@@ -6813,6 +6814,7 @@ private fun DailySalesScreen(
                             }
                         }
                         filteredRows.forEachIndexed { index, row ->
+                            val isInvoiceSummaryRow = index in invoiceSummaryRowIndices
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -6876,13 +6878,13 @@ private fun DailySalesScreen(
                                     val remainingAmount = row.remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
                                     Text(
                                         when {
-                                            !row.showsInvoiceSummary -> "—"
+                                            !isInvoiceSummaryRow -> "—"
                                             remainingAmount > BigDecimal.ZERO -> "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
                                             row.customerName == "نقدي" -> "نقدي"
                                             else -> "مسدد"
                                         },
                                         color = when {
-                                            !row.showsInvoiceSummary -> MutedText
+                                            !isInvoiceSummaryRow -> MutedText
                                             remainingAmount > BigDecimal.ZERO -> SoftRed
                                             else -> SoftGreen
                                         },

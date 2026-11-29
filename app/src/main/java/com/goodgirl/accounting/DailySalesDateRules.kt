@@ -34,3 +34,11 @@ internal fun dailySalesOperationCount(invoiceIds: Iterable<String>): Int =
         .filter { it.isNotBlank() }
         .distinct()
         .count()
+
+/** Returns indices of the first visible material row for each invoice. */
+internal fun dailySalesInvoiceSummaryRowIndices(invoiceIds: Iterable<String>): Set<Int> {
+    val seen = mutableSetOf<String>()
+    return invoiceIds.mapIndexedNotNull { index, invoiceId ->
+        if (invoiceId.isNotBlank() && seen.add(invoiceId)) index else null
+    }.toSet()
+}

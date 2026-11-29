@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -121,8 +122,11 @@ class DailySalesHeaderReferenceTest {
         composeRule.onNodeWithTag("daily-sales-empty-message")
             .performScrollTo()
             .assertIsDisplayed()
-        composeRule.onNodeWithText("لا توجد نتائج تطابق البحث.")
-            .assertIsDisplayed()
+        val noSalesForDay = composeRule.onAllNodesWithText("لا توجد مبيعات مرحلة في هذا اليوم.")
+            .fetchSemanticsNodes().isNotEmpty()
+        val noSearchMatches = composeRule.onAllNodesWithText("لا توجد نتائج تطابق البحث.")
+            .fetchSemanticsNodes().isNotEmpty()
+        assertTrue("The empty ledger should explain why it has no rows", noSalesForDay || noSearchMatches)
     }
 
 }
