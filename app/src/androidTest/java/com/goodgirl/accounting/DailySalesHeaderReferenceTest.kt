@@ -1,5 +1,6 @@
 package com.goodgirl.accounting
 
+import android.view.KeyEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -7,10 +8,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.pressBack
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -117,7 +118,7 @@ class DailySalesHeaderReferenceTest {
         composeRule.onNodeWithTag("daily-sales-posted-search")
             .performTextInput("NO_MATCHING_DAILY_SALES_983245")
         // Dismiss the IME so it does not cover the ledger header during assertions.
-        composeRule.pressBack()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("daily-sales-table-header")
