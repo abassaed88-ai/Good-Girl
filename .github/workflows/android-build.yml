@@ -114,6 +114,7 @@ jobs:
             app/build/outputs/androidTest-results/connected/**
             app/build/reports/androidTests/connected/**
             app/build/reports/daily-sales-screenshot/**
+            app/build/reports/focused-ui-tests/**
           if-no-files-found: warn
           retention-days: 14
 
