@@ -381,6 +381,7 @@ private fun GoodGirlApp() {
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(bottom = 80.dp)
+                        .testTag("active-page-$activePage")
                 ) {
                     when (activePage) {
                 "cash" -> CashManagementScreen(
@@ -3732,7 +3733,11 @@ private fun PartyStatementScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+            .testTag("party-statement-screen"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -3763,7 +3768,13 @@ private fun PartyStatementScreen(
                 }
             }
         }
-        Text("كشف الحساب", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Text(
+            "كشف الحساب",
+            modifier = Modifier.testTag("party-statement-title"),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = Ink
+        )
         if (party == null) {
             Text("الحساب غير موجود", color = SoftRed)
         } else {
@@ -4179,7 +4190,18 @@ private fun PartyManagementScreen(
                     TextButton(onClick = { clearForm(); message = null }) { Text("إلغاء التعديل") }
                 }
                 message?.let {
-                    Text(it, color = if (it.startsWith("تم")) SoftGreen else SoftRed, fontSize = 13.sp)
+                    Text(
+                        it,
+                        modifier = Modifier.testTag(
+                            if (it == "احفظ أو ألغِ البيانات الحالية قبل فتح كشف الحساب.") {
+                                "party-statement-navigation-blocked"
+                            } else {
+                                "party-management-message"
+                            }
+                        ),
+                        color = if (it.startsWith("تم")) SoftGreen else SoftRed,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }

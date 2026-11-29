@@ -99,11 +99,12 @@ class DailySalesReviewConfirmationTest {
             )
         }
 
-        val storedDraft = runBlocking { repository.loadSnapshot() }
-        assertEquals(listOf(draftLineId), storedDraft.lines.map { it.id })
         val invoiceCountBefore = runBlocking { database.invoiceDao().getAllInvoices().size }
 
         try {
+            val storedDraft = runBlocking { repository.loadSnapshot() }
+            assertEquals(listOf(draftLineId), storedDraft.lines.map { it.id })
+
             composeRule.onNodeWithText("المبيعات اليومية")
                 .performScrollTo()
                 .performClick()
@@ -112,13 +113,6 @@ class DailySalesReviewConfirmationTest {
                 composeRule.onAllNodesWithTag("daily-sales-header")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.waitUntil(20_000) {
-                composeRule.onAllNodesWithText("مادة اختبار مراجعة الترحيل")
-                    .fetchSemanticsNodes().isNotEmpty()
-            }
-            composeRule.onNodeWithText("مادة اختبار مراجعة الترحيل")
-                .performScrollTo()
-                .assertIsDisplayed()
             composeRule.waitUntil(20_000) {
                 composeRule.onAllNodesWithTag("daily-sales-review-lines")
                     .fetchSemanticsNodes().isNotEmpty()

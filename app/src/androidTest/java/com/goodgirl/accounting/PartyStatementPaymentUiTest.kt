@@ -3,6 +3,7 @@ package com.goodgirl.accounting
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,9 +66,20 @@ class PartyStatementPaymentUiTest {
                 .performClick()
 
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithText("كشف الحساب")
-                    .fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithTag("active-page-statement")
+                    .fetchSemanticsNodes().isNotEmpty() ||
+                    composeRule.onAllNodesWithTag("party-statement-navigation-blocked")
+                        .fetchSemanticsNodes().isNotEmpty()
             }
+            assertTrue(
+                "Opening the supplier statement was blocked by an unsaved party form",
+                composeRule.onAllNodesWithTag("party-statement-navigation-blocked")
+                    .fetchSemanticsNodes().isEmpty()
+            )
+            composeRule.onNodeWithTag("active-page-statement").assertIsDisplayed()
+            composeRule.onNodeWithTag("party-statement-screen").assertIsDisplayed()
+            composeRule.onNodeWithTag("party-statement-title").assertIsDisplayed()
+            composeRule.onNodeWithText("كشف الحساب").assertIsDisplayed()
             composeRule.waitUntil(15_000) {
                 composeRule.onAllNodesWithText("المبالغ المستحقة علينا")
                     .fetchSemanticsNodes().isNotEmpty()
