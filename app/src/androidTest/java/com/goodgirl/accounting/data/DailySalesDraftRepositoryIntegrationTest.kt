@@ -197,6 +197,84 @@ class DailySalesDraftRepositoryIntegrationTest {
     }
 
     @Test
+    fun creditSaleFromDailySalesDraftIsAddedToSelectedCustomerStatement() = runBlocking {
+        val database = newInMemoryDatabase()
+        try {
+            ProductRepository(database).addProduct(
+                sku = "DRAFT-CREDIT-CUSTOMER",
+                name = "مادة اختبار المبيع الآجل",
+                unit = "قطعة",
+                purchaseCost = "10",
+                salePrice = "15",
+                openingStock = "5",
+                note = "اختبار ربط المبيع الآجل بحساب العميل"
+            )
+            val product = database.productDao().getAll().single()
+            PartyRepository(database).saveParty(
+                id = null,
+                kind = "CUSTOMER",
+                name = "عميل مبيع آجل من الدفتر",
+                phone = "",
+                address = "",
+                note = "اختبار ترحيل دفتر المبيعات",
+                openingBalance = "0",
+                currencyCode = "SYP",
+                openingExchangeRate = "1"
+            )
+            val customer = database.partyDao().getAll().single { it.kind == "CUSTOMER" }
+            val line = sampleLine(
+                id = "00000000-0000-0000-0000-000000000211",
+                lineOrder = 0,
+                productId = product.id,
+                productName = product.name,
+                unitName = product.baseUnit,
+                currencyCode = "SYP",
+                exchangeRate = "1",
+                quantity = "2",
+                unitFactor = "1",
+                unitPrice = "15",
+                discount = "0",
+                paidAmount = "0",
+                purchaseCostSnapshot = "10",
+                customerId = customer.id
+            )
+            val repository = DailySalesDraftRepository(database)
+            repository.saveSnapshot(
+                sampleHeader().copy(selectedPartyId = customer.id),
+                listOf(line)
+            )
+
+            val persistedLine = repository.loadSnapshot().lines.single()
+            assertEquals(customer.id, persistedLine.customerId)
+
+            val posted = repository.postPendingLine(persistedLine)
+            val invoice = database.invoiceDao().findById(posted.invoiceId)
+            assertNotNull(invoice)
+            assertEquals("POSTED", invoice!!.status)
+            assertEquals(customer.id, invoice.partyId)
+            assertDecimal("30", invoice.total)
+            assertDecimal("0", invoice.paid)
+            assertDecimal("30", invoice.remaining)
+
+            val customerEntries = database.ledgerDao().getForParty(customer.id)
+            val invoiceReceivable = customerEntries.filter {
+                it.entryType == "RECEIVABLE" &&
+                    it.sourceType == "SALE_INVOICE_BALANCE" &&
+                    it.sourceId == invoice.id
+            }
+            assertEquals(1, invoiceReceivable.size)
+            assertEquals(customer.id, invoiceReceivable.single().partyId)
+            assertDecimal("30", invoiceReceivable.single().amount)
+
+            val customerBalance = PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
+            assertDecimal("30", customerBalance.getValue("SYP").toPlainString())
+            assertTrue(repository.loadSnapshot().lines.isEmpty())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun multipleAttachedExpensesPostWithSaleAndRetryWithoutDuplicateAccounting() = runBlocking {
         val database = newInMemoryDatabase()
         try {
@@ -435,7 +513,8 @@ class DailySalesDraftRepositoryIntegrationTest {
         unitPrice: String = "20",
         discount: String = "0",
         paidAmount: String = "20",
-        purchaseCostSnapshot: String? = null
+        purchaseCostSnapshot: String? = null,
+        customerId: String? = null
     ) = DailySalesDraftLineEntity(
         id = id,
         lineOrder = lineOrder,
@@ -450,7 +529,7 @@ class DailySalesDraftRepositoryIntegrationTest {
         purchaseCostSnapshot = purchaseCostSnapshot,
         exchangeRate = exchangeRate,
         paidAmount = paidAmount,
-        customerId = null,
+        customerId = customerId,
         note = "سطر مسودة",
         issuedAt = 1_798_000_000_123L
     )
