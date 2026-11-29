@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -178,6 +179,24 @@ class DailySalesCreditPostingUiTest {
             assertEquals("15", saleBalance.amount)
             val balance = PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
             assertEquals(0, BigDecimal("15").compareTo(balance.getValue("SYP")))
+
+            // Verify the same balance reaches the actual customer accounts screen,
+            // not only the underlying Room ledger.
+            composeRule.onNodeWithText("الحسابات").performClick()
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText(customerName).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("الحسابات والديون").assertIsDisplayed()
+            composeRule.onNodeWithText(customerName).assertIsDisplayed()
+            composeRule.onNodeWithText("15 SYP").assertIsDisplayed()
+
+            composeRule.onNodeWithText(customerName).performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("party-statement-screen").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("party-statement-screen").assertIsDisplayed()
+            composeRule.onNodeWithText("كشف الحساب").assertIsDisplayed()
+            composeRule.onNodeWithText("15 SYP").assertIsDisplayed()
             assertTrue(repository.loadSnapshot().lines.isEmpty())
         } finally {
             runBlocking {
