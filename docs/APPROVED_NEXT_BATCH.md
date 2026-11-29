@@ -1,6 +1,6 @@
 # Good Girl — Approved next development batch
 
-Branch: `hardening/inventory-accounting-20261123`
+Branch: `fix/daily-sales-party-touch-ui-20261129`
 Base branch: `main` (must remain untouched; no merge without explicit approval)
 
 ## Accepted work items
@@ -167,3 +167,50 @@ The user explicitly approved the latest combined preview image as the visual and
 - Acceptance requires both automated tests and visual review. Passing CI or building an APK alone does not count as design acceptance. No APK should be presented as matching this target until the actual screen has been inspected.
 
 This section is approved by the user and is the definitive complete-screen target for Daily Sales, together with section 17's combined ledger/entry workflow and the earlier detailed accounting requirements.
+
+
+## 19. Official ten-stage execution roadmap and live progress — 2026-11-29
+
+This roadmap was explicitly approved by the user on 2026-11-29. Execute the stages in order. Keep this section current after each material change or test. Do not mark work complete merely because source code exists; completion requires the evidence listed below and a truthful distinction between implementation, tests, and visual/device acceptance.
+
+### Status definitions
+
+- **منجز ومتحقق ومختبر:** implementation and the required validation passed with recorded evidence.
+- **منجز غير مختبر:** implementation is present but validation is incomplete.
+- **قيد الإنجاز:** implementation or investigation is actively underway.
+- **قيد الاختبار:** the candidate change is waiting for or undergoing validation.
+- **غير منجز / لم تبدأ مراجعته:** not yet completed in this roadmap. This does not imply the repository contains no earlier implementation; existing code must be audited before adding or replacing it.
+
+### Roadmap status
+
+| # | Stage | Current status | Required scope |
+|---|---|---|---|
+| 1 | Fix Android instrumentation failures and stabilize CI | **منجز ومتحقق ومختبر** | Fix the two focused Compose UI regressions; pass focused and complete Android instrumentation tests, unit tests, Room schema generation, and debug APK build/upload. |
+| 2 | Complete and visually accept the Daily Sales ledger | **قيد الإنجاز** | Compare actual emulator screenshots against the definitive approved integrated screen in sections 17–18; audit the table, columns, editing, entry workflow, summary, navigation, persistence and accounting integration; fix any mismatches and retest. |
+| 3 | Audit the complete sales, purchases and inventory cycle | لم تبدأ المراجعة الشاملة | Verify item units/conversions, costs, invoices, stock movements, returns/corrections where supported, and historical cost/profit behavior end-to-end. Reuse existing business logic. |
+| 4 | Audit customers, suppliers, balances and cashbox | لم تبدأ المراجعة الشاملة | Verify statements, opening balances, collections, payments, currency restrictions, cash movement and no duplicate postings. |
+| 5 | Complete currency and exchange-rate correction policy | لم تبدأ المراجعة الشاملة | Audit rate history, editing/archiving/corrections, which historical snapshots may be corrected, preservation of source amounts, and transparent currency treatment in reports. |
+| 6 | Audit general accounting and period closing | لم تبدأ المراجعة الشاملة | Verify double-entry posting, chart of accounts, journal, reversals, trial balance, account ledger, closing/reopening controls and audit trail. |
+| 7 | Reconcile financial reports with source operations | لم تبدأ المراجعة الشاملة | Reconcile sales, costs, expenses, cash, debts, profit/loss and financial statements by currency against the underlying records. |
+| 8 | Audit backup, restore, PDF and printing | لم تبدأ المراجعة الشاملة | Test encrypted backup/restore, older backup handling, restart-cycle recovery, invoice/report PDFs, barcode labels, and printing limitations or supported output. |
+| 9 | Audit all screens, navigation and visual consistency | لم تبدأ المراجعة الشاملة | Check the approved light/dark palettes, Arabic RTL, Western digits, back/home access, calculator placement, touch targets, overflow and consistent controls across all screens. |
+| 10 | Full acceptance and unified APK | لم تبدأ | Complete regression and acceptance matrix, inspect real screenshots, verify a restorable backup, build the intended release package and verify signing before calling it a release. |
+
+### Stage 1 — completed evidence
+
+- Development branch: `fix/daily-sales-party-touch-ui-20261129`.
+- Fix commit: `ea8779127637f3d3a0f8df153ba75d3f75f84940` — `fix: keep scrollable pages clear of bottom navigation`.
+- Root cause confirmed from the prior failed UI report: the scrollable active-page container extended to y=1710 px while the bottom navigation began at y=1647 px. The daily-sales review button occupied y=1605–1710 px, so its real touch center was within the navigation overlay. The supplier-statement flow also ended up on the daily-sales page instead of opening the statement. The fix increased the reserved bottom space from 80dp to 112dp; it did not weaken or bypass the tests.
+- GitHub Actions run `#606` / ID `46306581003` completed with conclusion **success** on commit `ea8779127637f3d3a0f8df153ba75d3f75f84940`.
+- Unit tests: **252 passed, 0 failures, 0 errors, 0 skipped**, across 45 XML test suites.
+- Android instrumentation: the complete suite reported **93 tests, 0 failures, 0 errors, 0 skipped**. The two focused UI regressions were also run separately and each passed: `DailySalesReviewConfirmationTest.dailySalesPostingRequiresReviewConfirmation` and `PartyStatementPaymentUiTest.supplierStatementOffersOnlyOutstandingCurrencyAndRecordsPayment`.
+- Legacy/current Room schema generation and upload succeeded.
+- Debug APK build and artifact upload succeeded. The downloaded APK archive was checked and the APK passed ZIP integrity validation. APK SHA-256: `32545ba8403ddb33d17f2d4e841f4af7d8d9087bb8bf8eccfdef94989c0ad556`. This is a **Debug APK**, not a signed production release and not yet a user-device acceptance result.
+- Real emulator screenshot artifact contains two 1080×1920 PNG files. They are pixel-identical, and the captured ledger contains a test sale created by the review-confirmation test. Therefore these files are technical evidence that screenshot capture ran, not clean distinct visual-acceptance screenshots. Correct the screenshot fixture/isolation and capture distinct useful views during Stage 2.
+- `main` was not modified or merged.
+
+### Stage 2 — active work notes
+
+Use the real Stage 1 emulator capture as an initial inspection only, not as approval. The capture confirms an Arabic RTL daily-sales header, icy-blue surface, turquoise controls, white ledger body, and a horizontally scrollable table. It does **not** establish visual acceptance: the initial viewport shows only part of the nine-column table, the screen/ledger captures are identical, and test data is visible. Compare against the definitive approved integrated design in sections 17–18 and verify the full entry workflow, totals and interactions before completion.
+
+Do not move to Stage 3 until the Stage 2 acceptance criteria and tests are recorded as passed. Keep `main` untouched unless the user explicitly approves a merge.
