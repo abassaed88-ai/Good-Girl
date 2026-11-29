@@ -92,3 +92,21 @@ The user's image supplied on 2026-11-29 is approved as a shared style reference 
 - Acceptance: visual comparison against this reference is required for representative screens and controls. This is a design requirement only; it does not claim implementation or visual acceptance has already occurred.
 
 This reference is for screens/windows other than the home dashboard; the home dashboard icon/layout reference is section 13.
+
+
+## 15. Additional visual benchmark for daily-sales ledger — 2026-11-29
+
+The newly generated preview image shown in the conversation on 2026-11-29 is designated as a concrete visual comparison benchmark for the daily-sales table redesign. It does not replace the functional and interaction requirements in sections 10 and 12; those remain authoritative for behavior and detailed columns.
+
+- Compact RTL spreadsheet layout with a turquoise/teal title bar and clear daily-sales title; keep the Good Girl branding modest and consistent.
+- Date control, material search, daily report and new-sale actions are grouped above the ledger, aligned cleanly and scaled for phone screens.
+- Use an actual grid/table with clear borders, row heights, column headings and editable-row affordances—not stacked cards in place of the table.
+- Visual proportions: narrow sequence column; wide material-name column; quantity/unit, sale price and profit columns; notes and actions arranged with legible widths. Where the detailed reference requires customer and expenses columns, retain them, adapting horizontal scroll for phone width rather than omitting them.
+- Show edit/delete actions as compact icons in the action column, with accessible touch targets and confirmation for deletion.
+- A currency-aware summary strip beneath the table separates total sales, profit and operation count; include expenses/currency breakdown where required by the detailed reference. Do not use sample figures as app data.
+- Place invoice-print/share-report actions in a secondary area; avoid crowding the ledger.
+- Bottom shortcut/navigation area uses consistent turquoise/blue icon tiles and Arabic labels, with home clearly reachable.
+- Apply approved light mode: icy/light-blue background, white/light table cells, turquoise/teal header/action accents and dark readable text; dark mode should translate the same structure into navy surfaces and turquoise accents.
+- This benchmark must be compared against a real app screenshot before APK release. Automated tests alone are not visual acceptance; capture/inspect representative screen dimensions, table layout, RTL alignment, spacing, overflow, and scroll behavior.
+
+This is a visual acceptance benchmark only and does not claim implementation or acceptance.
