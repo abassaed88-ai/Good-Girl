@@ -107,14 +107,7 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithText(productName).performClick()
             composeRule.waitForIdle()
 
-            // Set the received amount to zero, making this an actual credit sale.
-            composeRule.onNodeWithTag("daily-sales-discount-received-editor")
-                .performScrollTo()
-                .performClick()
-            composeRule.onNodeWithTag("daily-sales-paid-amount")
-                .performTextReplacement("0")
-            composeRule.onNodeWithText("حفظ").performClick()
-            composeRule.waitForIdle()
+            // Customer selection should default this sale to credit without manual amount entry.
 
             // The customer column is farther along the wide RTL entry row.
             val entryViewportWidth = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
