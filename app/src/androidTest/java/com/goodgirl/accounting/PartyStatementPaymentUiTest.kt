@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.PartyRepository
@@ -65,7 +66,10 @@ class PartyStatementPaymentUiTest {
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("party-statement-${supplierId}")
                 .performScrollTo()
-                .performClick()
+                .assertIsDisplayed()
+                // Exercise the pointer hit-testing path used by a real tap.
+                .performTouchInput { click() }
+            composeRule.waitForIdle()
 
             try {
                 composeRule.waitUntil(15_000) {
