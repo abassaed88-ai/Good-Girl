@@ -64,6 +64,10 @@ class PartyStatementPaymentUiTest {
                 .performScrollTo()
                 .performClick()
 
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("المبالغ المستحقة علينا")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText("المبالغ المستحقة علينا").assertIsDisplayed()
             composeRule.onNodeWithText("100 USD").assertIsDisplayed()
             composeRule.onNodeWithTag("party-payment-toggle")
