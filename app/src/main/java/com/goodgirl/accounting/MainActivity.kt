@@ -1768,7 +1768,6 @@ private fun InvoiceManagementScreen(
     val barcodeRepository = remember(database) { ProductBarcodeRepository(database) }
     val productRepository = remember(database) { ProductRepository(database) }
     val products by database.productDao().observeActiveProducts().collectAsState(initial = emptyList())
-    val allProducts by database.productDao().observeAllProducts().collectAsState(initial = emptyList())
     val partyKind = if (kind == "SALE") "CUSTOMER" else "SUPPLIER"
     val parties by database.partyDao().observeByKind(partyKind).collectAsState(initial = emptyList())
     val invoices by repository.observeInvoices().collectAsState(initial = emptyList())
@@ -5916,6 +5915,7 @@ private fun DailySalesScreen(
             }
     }
     val products by database.productDao().observeActiveProducts().collectAsState(initial = emptyList())
+    val allProducts by database.productDao().observeAllProducts().collectAsState(initial = emptyList())
     val categories by database.categoryDao().observeAll().collectAsState(initial = emptyList())
     val customers by database.partyDao().observeByKind("CUSTOMER").collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
