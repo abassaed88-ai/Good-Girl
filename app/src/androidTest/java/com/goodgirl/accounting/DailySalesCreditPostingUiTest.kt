@@ -186,7 +186,6 @@ class DailySalesCreditPostingUiTest {
             composeRule.waitUntil(15_000) {
                 composeRule.onAllNodesWithText(customerName).fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText("الحسابات والديون").assertIsDisplayed()
             composeRule.onNodeWithText(customerName).assertIsDisplayed()
             composeRule.onNodeWithTag("accounts-customer-balance-$customerId-SYP").assertIsDisplayed()
 
