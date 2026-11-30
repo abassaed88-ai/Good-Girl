@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -109,13 +110,11 @@ class DailySalesCreditPostingUiTest {
             // Customer selection should default this sale to credit without manual amount entry.
 
             // The customer column is farther along the wide RTL entry row.
-            val entryViewportWidth = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .fetchSemanticsNode().boundsInRoot.width
-            val entryContentWidth = composeRule.onNodeWithTag("daily-sales-entry-table-content")
-                .fetchSemanticsNode().boundsInRoot.width
+            val entryTableScrollRange = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange]
             assertTrue(
-                "The entry table content must overflow its clipped viewport for horizontal scrolling",
-                entryViewportWidth > 0f && entryContentWidth > entryViewportWidth
+                "The entry table must expose a non-zero horizontal scroll range",
+                entryTableScrollRange.maxValue() > 0f
             )
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                 .performScrollTo()
