@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -186,7 +188,7 @@ class DailySalesCreditPostingUiTest {
             composeRule.waitUntil(15_000) {
                 composeRule.onAllNodesWithText(customerName).fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText(customerName).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithTag("accounts-and-debts-scroll-container")\n                .performScrollToNode(hasText(customerName))\n            composeRule.onNodeWithText(customerName).assertIsDisplayed()
             composeRule.onNodeWithTag("accounts-customer-balance-$customerId-SYP").assertIsDisplayed()
 
             composeRule.onNodeWithText(customerName).performClick()
