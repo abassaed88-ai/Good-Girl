@@ -147,7 +147,7 @@ jobs:
         with:
           name: good-girl-daily-sales-emulator-capture
           path: artifacts/daily-sales/daily-sales-reference.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Build debug APK
