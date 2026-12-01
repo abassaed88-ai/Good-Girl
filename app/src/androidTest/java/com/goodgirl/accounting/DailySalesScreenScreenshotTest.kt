@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -150,10 +151,8 @@ class DailySalesScreenScreenshotTest {
                 .assertIsDisplayed()
                 .performClick()
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithText("daily-sales-quantity", substring = true)
-                    .fetchSemanticsNodes().isNotEmpty() ||
-                    composeRule.onAllNodesWithText("اختيار المادة")
-                        .fetchSemanticsNodes().isEmpty()
+                composeRule.onAllNodesWithTag("daily-sales-quantity")
+                    .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("daily-sales-quantity").assertExists()
             composeRule.onNodeWithTag("daily-sales-sale-price").assertExists()
