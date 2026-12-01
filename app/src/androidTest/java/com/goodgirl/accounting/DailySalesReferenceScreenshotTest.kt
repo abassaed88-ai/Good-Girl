@@ -33,10 +33,7 @@ class DailySalesReferenceScreenshotTest {
             .performScrollTo()
             .performClick()
 
-        composeRule.waitUntil(10_000) {
-            composeRule.onNodeWithTag("daily-sales-header")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-bottom-navigation").assertIsDisplayed()
         composeRule.waitForIdle()
