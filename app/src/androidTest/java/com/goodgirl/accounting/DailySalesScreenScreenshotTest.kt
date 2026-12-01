@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -35,8 +36,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Captures three distinct emulator views from a controlled test invoice:
- * the screen header/ledger start, the horizontally scrolled ledger, and the entry workspace.
+ * Captures distinct emulator views for visual review:
+ * the screen header/ledger start, horizontally scrolled ledger, material picker,
+ * populated entry row, and the opposite set of entry columns.
  * The fixture is deleted afterward so test invoices do not leak into later screenshots.
  */
 @RunWith(AndroidJUnit4::class)
@@ -132,12 +134,51 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-entry-workspace")
                 .performScrollTo()
                 .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-material-cell").performClick()
+            composeRule.onNodeWithTag("daily-sales-material-picker-dialog").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-product-search")
+                .performTextInput("مادة توثيق دفتر المبيعات")
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText("مادة توثيق دفتر المبيعات")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            val picker = saveNodeScreenshot(
+                "daily-sales-material-picker-dialog",
+                "daily-sales-material-picker.png"
+            )
+            composeRule.onNodeWithTag("daily-sales-product-option-$productId")
+                .assertIsDisplayed()
+                .performClick()
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText("daily-sales-quantity", substring = true)
+                    .fetchSemanticsNodes().isNotEmpty() ||
+                    composeRule.onAllNodesWithText("اختيار المادة")
+                        .fetchSemanticsNodes().isEmpty()
+            }
+            composeRule.onNodeWithTag("daily-sales-quantity").assertExists()
+            composeRule.onNodeWithTag("daily-sales-sale-price").assertExists()
+            composeRule.onNodeWithTag("daily-sales-unit-picker").assertExists()
+
             val entry = saveScreenshot("daily-sales-entry.png")
             assertFalse(
-                "The entry workspace screenshot must differ from the ledger view",
+                "The populated entry workspace screenshot must differ from the ledger view",
                 ledger.readBytes().contentEquals(entry.readBytes())
             )
-            assertTrue(screen.length() > 1_000L && ledger.length() > 1_000L && entry.length() > 1_000L)
+
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performTouchInput { swipeRight() }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("daily-sales-customer-picker").assertExists()
+            composeRule.onNodeWithTag("daily-sales-note").assertExists()
+            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
+            assertFalse(
+                "The opposite entry columns screenshot must differ from the populated entry view",
+                entry.readBytes().contentEquals(entryDetails.readBytes())
+            )
+
+            assertTrue(
+                listOf(screen, ledger, picker, entry, entryDetails).all { it.length() > 1_000L }
+            )
         } finally {
             runBlocking {
                 cleanupDailySalesTestFixture(database, productId, invoiceNumber)
@@ -148,6 +189,16 @@ class DailySalesScreenScreenshotTest {
     private fun saveScreenshot(fileName: String): File {
         composeRule.waitForIdle()
         val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        return saveBitmap(bitmap, fileName)
+    }
+
+    private fun saveNodeScreenshot(nodeTag: String, fileName: String): File {
+        composeRule.waitForIdle()
+        val bitmap = composeRule.onNodeWithTag(nodeTag).captureToImage().asAndroidBitmap()
+        return saveBitmap(bitmap, fileName)
+    }
+
+    private fun saveBitmap(bitmap: Bitmap, fileName: String): File {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = context.filesDir
         assertTrue("Screenshot directory must be available", directory.exists() || directory.mkdirs())
