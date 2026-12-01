@@ -6886,7 +6886,12 @@ private fun DailySalesScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)
+            .testTag(
+                if (!isSaving && isDraftPersisted && pendingDailySales.isEmpty() &&
+                    editingDraftLineId == null && !showExpenseEditor && expenseEditingLineId == null
+                ) "daily-sales-draft-settled" else "daily-sales-draft-pending"
+            ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
