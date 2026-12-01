@@ -1,20 +1,14 @@
 package com.goodgirl.accounting
 
-import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.ExperimentalTestApi
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import java.io.File
-import java.io.FileOutputStream
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +20,6 @@ class DailySalesReferenceScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    @OptIn(ExperimentalTestApi::class)
     @Test
     fun capturesDailySalesScreenForReferenceComparison() {
         composeRule.onNodeWithText("المبيعات اليومية")
@@ -38,14 +31,21 @@ class DailySalesReferenceScreenshotTest {
         composeRule.onNodeWithTag("daily-sales-bottom-navigation").assertIsDisplayed()
         composeRule.waitForIdle()
 
-        val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        // Keep the image inside the debuggable app sandbox. CI extracts it with
-        // "adb exec-out run-as ...", avoiding scoped-storage / external-path issues.
-        val outputFile = File(context.filesDir, "daily-sales-reference.png")
-        FileOutputStream(outputFile).use { stream ->
-            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
-        }
-        assertTrue("Daily-sales emulator screenshot was not written", outputFile.exists() && outputFile.length() > 0L)
+        // Capture with the emulator shell while the app is still installed and
+        // the daily-sales screen is visible. The shared path survives Gradle's
+        // uninstall/cleanup after connectedDebugAndroidTest finishes.
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val output = instrumentation.uiAutomation.executeShellCommand(
+            "screencap -p /sdcard/daily-sales-reference.png && " +
+                "test -s /sdcard/daily-sales-reference.png && " +
+                "echo DAILY_SALES_SCREENSHOT_OK"
+        )
+        val commandOutput = ParcelFileDescriptor.AutoCloseInputStream(output)
+            .bufferedReader()
+            .use { it.readText() }
+        assertTrue(
+            "Daily-sales emulator screenshot was not captured by the emulator shell: $commandOutput",
+            commandOutput.contains("DAILY_SALES_SCREENSHOT_OK")
+        )
     }
 }
