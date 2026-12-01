@@ -188,7 +188,9 @@ class DailySalesCreditPostingUiTest {
             composeRule.waitUntil(15_000) {
                 composeRule.onAllNodesWithText(customerName).fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithTag("accounts-and-debts-scroll-container")\n                .performScrollToNode(hasText(customerName))\n            composeRule.onNodeWithText(customerName).assertIsDisplayed()
+            composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
+                .performScrollToNode(hasText(customerName))
+            composeRule.onNodeWithText(customerName).assertIsDisplayed()
             composeRule.onNodeWithTag("accounts-customer-balance-$customerId-SYP").assertIsDisplayed()
 
             composeRule.onNodeWithText(customerName).performClick()
