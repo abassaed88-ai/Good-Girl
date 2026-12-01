@@ -434,6 +434,35 @@ class PeriodClosingRepositoryIntegrationTest {
         }
     }
 
+    @Test
+    fun closesAndReopensZeroResultPeriodWithoutSyntheticLines() = runBlocking {
+        val database = newDatabase()
+        try {
+            val journals = JournalRepository(database)
+            journals.ensureSystemAccounts()
+            val accounts = database.accountDao().getAll().associateBy { it.code }
+            val closingRepository = PeriodClosingRepository(database)
+            val closeId = closingRepository.closePeriod(
+                1_000, 2_000, "SYP", accounts.getValue("3100").id, "ZERO-CLOSE-001"
+            )
+            val closeEntry = database.journalEntryDao().findById(closeId)!!
+            assertEquals("PERIOD_CLOSE", closeEntry.sourceType)
+            assertTrue(database.journalLineDao().getForEntry(closeId).isEmpty())
+            assertTrue(PeriodClosingRepository.isClosedDate(database.journalEntryDao().getAll(), "SYP", 1_700))
+
+            val reversalId = closingRepository.reopenPeriod(
+                closeId, "ZERO-REOPEN-001", 3_000, "اختبار إعادة فتح إغلاق صفري"
+            )
+            val reversal = database.journalEntryDao().findById(reversalId)!!
+            assertEquals("PERIOD_CLOSE_REVERSAL", reversal.sourceType)
+            assertTrue(database.journalLineDao().getForEntry(reversalId).isEmpty())
+            assertTrue(PeriodClosingRepository.activeClosures(database.journalEntryDao().getAll()).isEmpty())
+            assertTrue(!PeriodClosingRepository.isClosedDate(database.journalEntryDao().getAll(), "SYP", 1_700))
+        } finally {
+            database.close()
+        }
+    }
+
     private fun newDatabase(): AccountingDatabase =
         Room.inMemoryDatabaseBuilder(
             InstrumentationRegistry.getInstrumentation().targetContext,
