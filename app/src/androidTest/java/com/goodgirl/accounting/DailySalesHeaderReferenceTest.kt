@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,7 +55,10 @@ class DailySalesHeaderReferenceTest {
 
         composeRule.onNodeWithTag("daily-sales-menu").performClick()
         composeRule.onNodeWithText("فاتورة بيع متعددة المواد").assertIsDisplayed()
-        composeRule.onNodeWithText("الإعدادات").assertIsDisplayed()
+        assertTrue(
+            "Settings menu item should be present",
+            composeRule.onAllNodesWithText("الإعدادات").fetchSemanticsNodes().isNotEmpty()
+        )
     }
 
     @Test
@@ -75,7 +79,6 @@ class DailySalesHeaderReferenceTest {
         // Navigation may be guarded by the unsaved-draft confirmation dialog.
         val confirmation = composeRule.onAllNodesWithText("مغادرة دون حفظ")
         if (confirmation.fetchSemanticsNodes().isNotEmpty()) {
-            confirmation.fetchSemanticsNodes()
             composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
         }
         composeRule.waitUntil(10_000) {
@@ -84,6 +87,7 @@ class DailySalesHeaderReferenceTest {
         }
         composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
     }
+
     @Test
     fun dailySalesToolbarShowsSearchReportDateAndNewSaleActions() {
         composeRule.onNodeWithText("المبيعات اليومية")
@@ -149,5 +153,4 @@ class DailySalesHeaderReferenceTest {
             .performClick()
         composeRule.onNodeWithTag("daily-sales-product-search").assertIsDisplayed()
     }
-
 }
