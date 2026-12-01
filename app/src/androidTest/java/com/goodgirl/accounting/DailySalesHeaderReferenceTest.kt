@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -108,6 +109,44 @@ class DailySalesHeaderReferenceTest {
             .assertIsDisplayed()
 
         composeRule.onNodeWithTag("daily-sales-new-sale").performClick()
+        composeRule.onNodeWithTag("daily-sales-product-search").assertIsDisplayed()
+    }
+
+    @Test
+    fun dailySalesBottomTabsAndFloatingCalculatorAreFunctional() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-bottom-navigation")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("daily-sales-bottom-navigation").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-calculator").performClick()
+        composeRule.onNodeWithText("حاسبة سريعة").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("quick-calculator-first").performTextInput("12")
+        composeRule.onNodeWithTag("quick-calculator-second").performTextInput("3")
+        composeRule.onNodeWithTag("quick-calculator-evaluate").performClick()
+        composeRule.onNodeWithText("النتيجة: 15").assertIsDisplayed()
+        composeRule.onNodeWithText("إغلاق").performClick()
+        composeRule.onNodeWithTag("daily-sales-bottom-navigation").assertIsDisplayed()
+    }
+
+    @Test
+    fun dailySalesAddLineActionOpensProductSelection() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-add-line")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("daily-sales-add-line")
+            .performScrollTo()
+            .performClick()
         composeRule.onNodeWithTag("daily-sales-product-search").assertIsDisplayed()
     }
 
