@@ -113,7 +113,7 @@ jobs:
 
             mkdir -p artifacts/daily-sales
             screenshot_path="files/daily-sales-reference.png"
-            if adb shell run-as com.goodgirl.accounting test -s "$screenshot_path"; then
+            if adb shell run-as com.goodgirl.accounting sh -c 'test -s files/daily-sales-reference.png'; then
               adb exec-out run-as com.goodgirl.accounting cat "$screenshot_path" > artifacts/daily-sales/daily-sales-reference.png
               export_status=$?
               if [ "$export_status" -eq 0 ] && [ -s artifacts/daily-sales/daily-sales-reference.png ]; then
