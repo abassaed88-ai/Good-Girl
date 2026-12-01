@@ -99,7 +99,6 @@ object PeriodClosingRules {
                 )
             }
 
-        require(closing.isNotEmpty()) { "لا توجد أرصدة إيرادات أو مصروفات ضمن الفترة لإغلاقها" }
         if (netIncome.signum() > 0) {
             closing += PeriodCloseLineDraft(equity.id, BigDecimal.ZERO, netIncome, "ترحيل صافي ربح الفترة")
         } else if (netIncome.signum() < 0) {
