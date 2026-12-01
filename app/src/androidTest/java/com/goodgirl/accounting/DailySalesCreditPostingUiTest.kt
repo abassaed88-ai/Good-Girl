@@ -182,11 +182,20 @@ class DailySalesCreditPostingUiTest {
             val balance = PartyBalanceCalculator.calculate("CUSTOMER", customerEntries)
             assertEquals(0, BigDecimal("15").compareTo(balance.getValue("SYP")))
 
+            // Wait until the posting coroutine and the debounced empty-draft snapshot are both settled.
+            // Otherwise the unsaved-change guard may correctly keep the app on the sales page.
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithTag("daily-sales-draft-settled")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+
             // Verify the same balance reaches the actual customer accounts screen,
-            // not only the underlying Room ledger.
+            // not only the underlying Room ledger. Wait for the destination itself;
+            // the customer can still be visible in the sales form before navigation completes.
             composeRule.onNodeWithText("الحسابات").performClick()
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithText(customerName).fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithTag("accounts-and-debts-scroll-container")
+                    .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
                 .performScrollToNode(hasText(customerName))
