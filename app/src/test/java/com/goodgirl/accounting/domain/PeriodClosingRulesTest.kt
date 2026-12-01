@@ -70,4 +70,10 @@ class PeriodClosingRulesTest {
         val draft = PeriodClosingRules.build(10, 20, "SYP", accounts, withOldClose, linesWithClose, "equity")
         assertEquals(BigDecimal("70"), draft.netIncome)
     }
+
+    @Test fun allowsZeroResultDraftWithNoTransferLines() {
+        val draft = PeriodClosingRules.build(10, 20, "SYP", accounts, emptyList(), emptyList(), "equity")
+        assertEquals(BigDecimal.ZERO, draft.netIncome)
+        assertEquals(0, draft.lines.size)
+    }
 }
