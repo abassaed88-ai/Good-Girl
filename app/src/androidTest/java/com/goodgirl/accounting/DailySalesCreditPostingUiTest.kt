@@ -201,9 +201,11 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
                 .performScrollToNode(hasText(customerName))
             composeRule.onNodeWithText(customerName).assertIsDisplayed()
-            composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
-                .performScrollToNode(androidx.compose.ui.test.hasTestTag(customerBalanceTag))
-            composeRule.onNodeWithTag(customerBalanceTag).assertIsDisplayed()
+            // The customer card is clickable and merges descendant semantics.
+            // Query the balance tag in the unmerged tree so the child tag remains addressable.
+            composeRule.onNodeWithTag(customerBalanceTag, useUnmergedTree = true)
+                .performScrollTo()
+                .assertIsDisplayed()
 
             composeRule.onNodeWithText(customerName).performClick()
             composeRule.waitUntil(10_000) {
