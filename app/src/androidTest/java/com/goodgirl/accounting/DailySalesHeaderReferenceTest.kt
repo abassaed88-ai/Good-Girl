@@ -35,7 +35,7 @@ class DailySalesHeaderReferenceTest {
         composeRule.onNodeWithTag("daily-sales-back").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-home").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-menu").assertIsDisplayed()
-        composeRule.onNodeWithTag("daily-sales-selected-date")
+        composeRule.onNodeWithTag("daily-sales-toolbar-date")
             .performScrollTo()
             .assertIsDisplayed()
     }
