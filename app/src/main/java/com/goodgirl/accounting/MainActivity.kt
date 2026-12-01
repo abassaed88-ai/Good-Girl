@@ -6439,13 +6439,6 @@ private fun DailySalesScreen(
         )
     }
 
-    val todayStart = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
-
     val dayBounds = remember(selectedDay) {
         val start = Calendar.getInstance().apply { timeInMillis = selectedDay }
         val end = (start.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
@@ -6453,9 +6446,6 @@ private fun DailySalesScreen(
     }
     val dayLabel = remember(selectedDay) {
         SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(selectedDay))
-    }
-    val weekdayLabel = remember(selectedDay) {
-        SimpleDateFormat("EEEE", Locale("ar")).format(Date(selectedDay))
     }
     val rows = remember(invoices, invoiceLines, dayBounds, effectiveCostsByLineId, customers, ledgerEntries) {
         invoices.asSequence()
@@ -6666,68 +6656,6 @@ private fun DailySalesScreen(
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(onClick = {
-                selectedDay = Calendar.getInstance().apply {
-                    timeInMillis = selectedDay
-                    add(Calendar.DAY_OF_MONTH, -1)
-                }.timeInMillis
-            }) { Text("اليوم السابق") }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                TextButton(
-                    modifier = Modifier.testTag("daily-sales-selected-date"),
-                    onClick = {
-                        val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
-                        val dialog = android.app.DatePickerDialog(
-                            context,
-                            { _, year, month, dayOfMonth ->
-                                selectedDay = Calendar.getInstance().apply {
-                                    set(Calendar.YEAR, year)
-                                    set(Calendar.MONTH, month)
-                                    set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                                    set(Calendar.HOUR_OF_DAY, 0)
-                                    set(Calendar.MINUTE, 0)
-                                    set(Calendar.SECOND, 0)
-                                    set(Calendar.MILLISECOND, 0)
-                                }.timeInMillis
-                            },
-                            selectedDate.get(Calendar.YEAR),
-                            selectedDate.get(Calendar.MONTH),
-                            selectedDate.get(Calendar.DAY_OF_MONTH)
-                        )
-                        dialog.datePicker.maxDate = System.currentTimeMillis()
-                        dialog.show()
-                    }
-                ) { Text("$dayLabel · $weekdayLabel", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-                TextButton(onClick = {
-                    selectedDay = Calendar.getInstance().apply {
-                        set(Calendar.HOUR_OF_DAY, 0)
-                        set(Calendar.MINUTE, 0)
-                        set(Calendar.SECOND, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                }) { Text("العودة إلى اليوم") }
-            }
-            TextButton(
-                enabled = canAdvanceDailySalesDay(selectedDay, todayStart),
-                onClick = {
-                    selectedDay = Calendar.getInstance().apply {
-                        timeInMillis = selectedDay
-                        add(Calendar.DAY_OF_MONTH, 1)
-                    }.timeInMillis
-                }
-            ) { Text("اليوم التالي") }
-        }
-
-        Text(
-            "سيتم تسجيل المبيعة الجديدة بتاريخ $dayLabel",
-            color = MutedText,
-            fontSize = 11.sp
-        )
 
 
         Row(
@@ -6735,24 +6663,16 @@ private fun DailySalesScreen(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(
-                onClick = {
-                    val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
-                    val dialog = android.app.DatePickerDialog(
-                        context,
-                        { _, year, month, dayOfMonth ->
-                            selectedDay = Calendar.getInstance().apply {
-                                set(Calendar.YEAR, year); set(Calendar.MONTH, month); set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-                            }.timeInMillis
-                        },
-                        selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH)
-                    )
-                    dialog.datePicker.maxDate = System.currentTimeMillis()
-                    dialog.show()
-                },
-                modifier = Modifier.weight(1.0f).testTag("daily-sales-toolbar-date")
-            ) { Text("التاريخ: $dayLabel", color = Ink, fontSize = 11.sp, maxLines = 1) }
+            Button(
+                onClick = { showMaterialPicker = true },
+                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-new-sale"),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A6B5))
+            ) { Text("بيع جديد", fontSize = 11.sp, maxLines = 1) }
+            Button(
+                onClick = onOpenReports,
+                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-today-report"),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087DAA))
+            ) { Text("تقرير اليوم", fontSize = 11.sp, maxLines = 1) }
             Material3OutlinedTextField(
                 value = dailySalesSearchQuery,
                 onValueChange = { dailySalesSearchQuery = it },
@@ -6760,16 +6680,31 @@ private fun DailySalesScreen(
                 label = { Text("بحث باسم الصنف أو الكود") },
                 singleLine = true
             )
-            Button(
-                onClick = onOpenReports,
-                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-today-report"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087DAA))
-            ) { Text("تقرير اليوم", fontSize = 11.sp, maxLines = 1) }
-            Button(
-                onClick = { showMaterialPicker = true },
-                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-new-sale"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A6B5))
-            ) { Text("بيع جديد", fontSize = 11.sp, maxLines = 1) }
+            TextButton(
+                onClick = {
+                    val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
+                    val dialog = android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            selectedDay = Calendar.getInstance().apply {
+                                set(Calendar.YEAR, year)
+                                set(Calendar.MONTH, month)
+                                set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                                set(Calendar.HOUR_OF_DAY, 0)
+                                set(Calendar.MINUTE, 0)
+                                set(Calendar.SECOND, 0)
+                                set(Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                        },
+                        selectedDate.get(Calendar.YEAR),
+                        selectedDate.get(Calendar.MONTH),
+                        selectedDate.get(Calendar.DAY_OF_MONTH)
+                    )
+                    dialog.datePicker.maxDate = System.currentTimeMillis()
+                    dialog.show()
+                },
+                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-toolbar-date")
+            ) { Text("التاريخ: $dayLabel", color = Ink, fontSize = 11.sp, maxLines = 1) }
         }
 
         Text(
@@ -6909,7 +6844,7 @@ private fun DailySalesScreen(
                         ) {
                             Text("—", modifier = Modifier.width(52.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("إجمالي اليوم", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text(visibleRows.size.toString() + " سطر", modifier = Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text(rows.size.toString() + " سطر", modifier = Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text(formatCurrencyTotals(salesTotals), modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text(formatCurrencyTotals(profitTotals), modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 9.sp, textAlign = TextAlign.Center)
                             Text("—", modifier = Modifier.width(140.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
@@ -6921,7 +6856,7 @@ private fun DailySalesScreen(
                                 fontSize = 9.sp,
                                 textAlign = TextAlign.Center
                             )
-                            Text("عدد السطور: " + visibleRows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
+                            Text("عدد السطور: " + rows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
                         }
                     }
                 }
@@ -7267,7 +7202,7 @@ private fun DailySalesScreen(
             SummaryCard("إجمالي المبيعات", formatCurrencyTotals(salesTotals), "لليوم المحدد", BrandBlue, Modifier.width(220.dp))
             SummaryCard("إجمالي الأرباح", formatCurrencyTotals(profitTotals), "بعد خصومات الفواتير", SoftGreen, Modifier.width(220.dp))
             SummaryCard("المصروفات", formatCurrencyTotals(expenseTotals), "لليوم المحدد", SoftRed, Modifier.width(220.dp))
-            SummaryCard("عدد العمليات", visibleRows.size.toString(), "سطر بيع مطابق", BrandBlue, Modifier.width(220.dp))
+            SummaryCard("عدد العمليات", rows.size.toString(), "عملية بيع في اليوم", BrandBlue, Modifier.width(220.dp))
         }
     }
 
