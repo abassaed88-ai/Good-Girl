@@ -197,10 +197,13 @@ class DailySalesCreditPostingUiTest {
                 composeRule.onAllNodesWithTag("accounts-and-debts-scroll-container")
                     .fetchSemanticsNodes().isNotEmpty()
             }
+            val customerBalanceTag = "accounts-customer-balance-$customerId-SYP"
             composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
                 .performScrollToNode(hasText(customerName))
             composeRule.onNodeWithText(customerName).assertIsDisplayed()
-            composeRule.onNodeWithTag("accounts-customer-balance-$customerId-SYP").assertIsDisplayed()
+            composeRule.onNodeWithTag("accounts-and-debts-scroll-container")
+                .performScrollToNode(androidx.compose.ui.test.hasTestTag(customerBalanceTag))
+            composeRule.onNodeWithTag(customerBalanceTag).assertIsDisplayed()
 
             composeRule.onNodeWithText(customerName).performClick()
             composeRule.waitUntil(10_000) {
