@@ -145,7 +145,7 @@ class DailySalesReviewConfirmationTest {
             assertEquals("POSTED", postedInvoice?.status)
             assertEquals(invoiceCountBefore + 1, runBlocking { database.invoiceDao().getAllInvoices().size })
             assertEquals("8", runBlocking { database.productDao().findById(productId)?.stockQuantity })
-            assertEquals(0, runBlocking { repository.loadSnapshot().lines.size })
+            composeRule.waitUntil(10_000) {\n                runBlocking { repository.loadSnapshot().lines.isEmpty() }\n            }\n            assertEquals(0, runBlocking { repository.loadSnapshot().lines.size })
         } finally {
             runBlocking {
                 repository.clearDraft()
