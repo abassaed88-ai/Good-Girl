@@ -35,10 +35,13 @@ class DailySalesReferenceScreenshotTest {
         // the daily-sales screen is visible. The shared path survives Gradle's
         // uninstall/cleanup after connectedDebugAndroidTest finishes.
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        // executeShellCommand launches a command directly; use sh -c so
+        // the && operators are interpreted by a shell instead of passed as
+        // literal screencap arguments.
         val output = instrumentation.uiAutomation.executeShellCommand(
-            "screencap -p /sdcard/daily-sales-reference.png && " +
+            "sh -c 'screencap -p /sdcard/daily-sales-reference.png && " +
                 "test -s /sdcard/daily-sales-reference.png && " +
-                "echo DAILY_SALES_SCREENSHOT_OK"
+                "echo DAILY_SALES_SCREENSHOT_OK'"
         )
         val commandOutput = ParcelFileDescriptor.AutoCloseInputStream(output)
             .bufferedReader()
