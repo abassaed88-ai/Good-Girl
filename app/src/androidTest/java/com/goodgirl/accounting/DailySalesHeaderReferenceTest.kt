@@ -108,7 +108,7 @@ class DailySalesHeaderReferenceTest {
             .assertIsDisplayed()
 
         composeRule.onNodeWithTag("daily-sales-new-sale").performClick()
-        composeRule.onNodeWithText("اختيار المادة").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-product-search").assertIsDisplayed()
     }
 
 }
