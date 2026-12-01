@@ -6880,12 +6880,178 @@ private fun DailySalesScreen(
             colors = CardDefaults.cardColors(containerColor = CardSurface)
         ) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("دفتر إدخال المبيعات", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("إدخال مبيعة جديدة", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text(
-                    "اضغط على الخلايا لتحديد المادة أو تعديل الكمية والسعر والعميل والملاحظات. اسحب الجدول أفقياً لرؤية الأعمدة.",
+                    "اختر المادة وحدد الكمية والوحدة وسعر المبيع، ثم أضف السطر إلى المسودة قبل ترحيله.",
                     color = MutedText,
                     fontSize = 11.sp
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Card(
+                        modifier = Modifier.width(270.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("اختيار المادة", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Material3OutlinedTextField(
+                                value = productSearchQuery,
+                                onValueChange = { productSearchQuery = it },
+                                modifier = Modifier.fillMaxWidth().testTag("daily-sales-product-search-inline"),
+                                label = { Text("بحث باسم المادة أو الرمز") },
+                                singleLine = true
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                TextButton(onClick = { showDailySalesBarcodeScanner = true }, modifier = Modifier.weight(1f)) {
+                                    Text("مسح الباركود", fontSize = 11.sp)
+                                }
+                                Box(modifier = Modifier.weight(1f)) {
+                                    TextButton(onClick = { categoryMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(categories.firstOrNull { it.id == selectedProductCategoryId }?.name ?: "كل التصنيفات", fontSize = 11.sp, maxLines = 1)
+                                    }
+                                    DropdownMenu(expanded = categoryMenuExpanded, onDismissRequest = { categoryMenuExpanded = false }) {
+                                        DropdownMenuItem(text = { Text("كل التصنيفات") }, onClick = { selectedProductCategoryId = null; categoryMenuExpanded = false })
+                                        categories.forEach { category ->
+                                            DropdownMenuItem(text = { Text(category.name) }, onClick = { selectedProductCategoryId = category.id; categoryMenuExpanded = false })
+                                        }
+                                    }
+                                }
+                            }
+                            Column(Modifier.fillMaxWidth().height(158.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                filteredProducts.take(6).forEach { product ->
+                                    TextButton(onClick = { selectDailySalesProduct(product) }, modifier = Modifier.fillMaxWidth()) {
+                                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(product.name, color = if (selectedProductId == product.id) BrandBlue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
+                                            Text("الكود: ${product.sku.ifBlank { "—" }} · المتوفر: ${product.stockQuantity} ${product.baseUnit}", color = MutedText, fontSize = 10.sp, maxLines = 1)
+                                        }
+                                    }
+                                    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                }
+                                if (filteredProducts.isEmpty()) Text("لا توجد مادة مطابقة.", color = MutedText, fontSize = 11.sp)
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.width(235.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("الكمية / الوحدة", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            if (selectedProduct == null) {
+                                Text("اختر المادة أولاً لعرض الكمية والوحدات.", color = MutedText, fontSize = 12.sp)
+                            } else {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Button(
+                                        onClick = {
+                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                            val next = current.subtract(BigDecimal.ONE)
+                                            if (next > BigDecimal.ZERO) quantity = next.stripTrailingZeros().toPlainString()
+                                        },
+                                        modifier = Modifier.width(42.dp),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                                    ) { Text("−", fontSize = 20.sp) }
+                                    Material3OutlinedTextField(
+                                        value = quantity,
+                                        onValueChange = { quantity = it },
+                                        modifier = Modifier.weight(1f).height(58.dp).testTag("daily-sales-quantity"),
+                                        label = { Text("الكمية") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                                    )
+                                    Button(
+                                        onClick = {
+                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                                            quantity = current.add(BigDecimal.ONE).stripTrailingZeros().toPlainString()
+                                        },
+                                        modifier = Modifier.width(42.dp),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                                    ) { Text("+", fontSize = 20.sp) }
+                                }
+                                Text("الوحدات المتاحة", color = MutedText, fontSize = 11.sp)
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    productUnits.forEach { unit ->
+                                        val selected = selectedUnit?.unitName == unit.unitName
+                                        Button(
+                                            onClick = {
+                                                selectedUnitName = unit.unitName
+                                                val factor = unit.baseFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                                salePrice = (selectedProduct.salePrice.toBigDecimalOrNull() ?: BigDecimal.ZERO)
+                                                    .multiply(factor).stripTrailingZeros().toPlainString()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = if (selected) BrandBlue else MaterialTheme.colorScheme.surfaceVariant,
+                                                contentColor = if (selected) Color.White else Ink
+                                            )
+                                        ) { Text(unit.unitName, fontSize = 11.sp, maxLines = 1) }
+                                    }
+                                }
+                                Text("المادة: ${selectedProduct.name}", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, maxLines = 2)
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.width(270.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("سعر المبيع", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("العملة: " + if (currentCurrencyCode == "USD") "دولار" else "ليرة سورية", color = MutedText, fontSize = 11.sp)
+                            Material3OutlinedTextField(
+                                value = salePrice,
+                                onValueChange = { salePrice = it },
+                                modifier = Modifier.fillMaxWidth().testTag("daily-sales-sale-price"),
+                                label = { Text("سعر بيع الوحدة") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { showSaleEditor = true }, modifier = Modifier.weight(1f)) {
+                                    Text("الخصم / المقبوض", fontSize = 11.sp)
+                                }
+                                Text("الإجمالي: ${previewSales.stripTrailingZeros().toPlainString()}", modifier = Modifier.weight(1f), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            Box {
+                                TextButton(onClick = { inlinePartyMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(customers.firstOrNull { it.id == selectedPartyId }?.name ?: "نقدي / اختيار عميل", color = BrandBlue, fontSize = 11.sp, maxLines = 1)
+                                }
+                                DropdownMenu(expanded = inlinePartyMenuExpanded, onDismissRequest = { inlinePartyMenuExpanded = false }) {
+                                    DropdownMenuItem(text = { Text("بيع نقدي دون حساب عميل") }, onClick = { selectedPartyId = null; inlinePartyMenuExpanded = false })
+                                    customers.forEach { customer ->
+                                        DropdownMenuItem(text = { Text(customer.name) }, onClick = { selectedPartyId = customer.id; inlinePartyMenuExpanded = false })
+                                    }
+                                    DropdownMenuItem(text = { Text("إضافة عميل جديد") }, onClick = { inlinePartyMenuExpanded = false; showCreateCustomer = true })
+                                }
+                            }
+                            Material3OutlinedTextField(
+                                value = note,
+                                onValueChange = { note = it },
+                                modifier = Modifier.fillMaxWidth().height(58.dp).testTag("daily-sales-note"),
+                                label = { Text("ملاحظات") },
+                                singleLine = true
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Button(
+                                    onClick = { addDailySalesDraftLine() },
+                                    enabled = isDraftLoaded && canPersistDraft && !isSaving && selectedProduct?.isActive == true && selectedUnit != null,
+                                    modifier = Modifier.weight(1f)
+                                ) { Text(if (editingDraftLineId == null) "موافق" else "حفظ التعديل") }
+                                TextButton(onClick = { cancelEditingDailySalesDraftLine() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+                                    Text("إلغاء")
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     Column(Modifier.width(960.dp)) {
                         Row(
@@ -6900,147 +7066,6 @@ private fun DailySalesScreen(
                             Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("مصروفات", Modifier.width(90.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                        }
-                        Row(
-                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
-                                Text((pendingDailySales.size + 1).toString(), color = MutedText, fontSize = 11.sp)
-                            }
-                            Box(Modifier.width(190.dp).testTag("daily-sales-material-cell").clickable { showMaterialPicker = true }.padding(horizontal = 6.dp, vertical = 10.dp)) {
-                                Text(selectedProduct?.name ?: "اختيار المادة", color = if (selectedProduct == null) BrandBlue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, maxLines = 2)
-                            }
-                            Box(Modifier.width(110.dp).padding(horizontal = 3.dp, vertical = 4.dp)) {
-                                if (selectedProduct == null) {
-                                    Text("—", modifier = Modifier.align(Alignment.Center), color = MutedText)
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Material3OutlinedTextField(
-                                            value = quantity,
-                                            onValueChange = { quantity = it },
-                                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("daily-sales-quantity"),
-                                            label = { Text("الكمية") },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                                        )
-                                        Box {
-                                            TextButton(
-                                                onClick = { unitMenuExpanded = true },
-                                                modifier = Modifier.fillMaxWidth(),
-                                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                                            ) {
-                                                Text(selectedUnit?.unitName ?: selectedProduct.baseUnit, fontSize = 10.sp)
-                                            }
-                                            DropdownMenu(
-                                                expanded = unitMenuExpanded,
-                                                onDismissRequest = { unitMenuExpanded = false }
-                                            ) {
-                                                productUnits.forEach { unit ->
-                                                    DropdownMenuItem(
-                                                        text = {
-                                                            Text("1 ${unit.unitName} = ${unit.baseFactor} ${selectedProduct.baseUnit}")
-                                                        },
-                                                        onClick = {
-                                                            selectedUnitName = unit.unitName
-                                                            val factor = unit.baseFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
-                                                            salePrice = (selectedProduct.salePrice.toBigDecimalOrNull() ?: BigDecimal.ZERO)
-                                                                .multiply(factor).stripTrailingZeros().toPlainString()
-                                                            unitMenuExpanded = false
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            Box(Modifier.width(120.dp).padding(horizontal = 2.dp, vertical = 4.dp)) {
-                                if (selectedProduct == null) {
-                                    Text("—", modifier = Modifier.align(Alignment.Center), color = MutedText)
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                        Material3OutlinedTextField(
-                                            value = salePrice,
-                                            onValueChange = { salePrice = it },
-                                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("daily-sales-sale-price"),
-                                            label = { Text("السعر") },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                                        )
-                                        TextButton(
-                                            onClick = { showSaleEditor = true },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 0.dp)
-                                        ) { Text("خصم / قبض", fontSize = 9.sp) }
-                                    }
-                                }
-                            }
-                            Box(Modifier.width(100.dp).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
-                                Text(if (selectedProduct == null) "—" else previewProfit.stripTrailingZeros().toPlainString() + " " + currentCurrencyCode, color = if (selectedProduct == null) MutedText else if (previewProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
-                            }
-                            Box(Modifier.width(140.dp).padding(horizontal = 4.dp, vertical = 8.dp)) {
-                                TextButton(
-                                    onClick = { inlinePartyMenuExpanded = true },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        customers.firstOrNull { it.id == selectedPartyId }?.name ?: "نقدي / اختيار عميل",
-                                        color = BrandBlue,
-                                        fontSize = 10.sp,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 3
-                                    )
-                                }
-                                DropdownMenu(
-                                    expanded = inlinePartyMenuExpanded,
-                                    onDismissRequest = { inlinePartyMenuExpanded = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("بيع نقدي دون حساب عميل") },
-                                        onClick = {
-                                            selectedPartyId = null
-                                            inlinePartyMenuExpanded = false
-                                        }
-                                    )
-                                    customers.forEach { customer ->
-                                        DropdownMenuItem(
-                                            text = { Text(customer.name) },
-                                            onClick = {
-                                                selectedPartyId = customer.id
-                                                inlinePartyMenuExpanded = false
-                                            }
-                                        )
-                                    }
-                                    DropdownMenuItem(
-                                        text = { Text("إضافة عميل جديد") },
-                                        onClick = {
-                                            inlinePartyMenuExpanded = false
-                                            showCreateCustomer = true
-                                        }
-                                    )
-                                }
-                            }
-                            Box(Modifier.width(90.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                Text(
-                                    if (selectedProduct == null) "احفظ السطر أولاً" else "بعد إضافة السطر",
-                                    color = MutedText,
-                                    fontSize = 9.sp,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Box(Modifier.width(158.dp).padding(horizontal = 4.dp, vertical = 4.dp)) {
-                                Material3OutlinedTextField(
-                                    value = note,
-                                    onValueChange = { note = it },
-                                    modifier = Modifier.fillMaxWidth().height(68.dp).testTag("daily-sales-note"),
-                                    label = { Text("ملاحظات") },
-                                    minLines = 2,
-                                    maxLines = 2,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
-                                )
-                            }
                         }
                         androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         pendingDailySales.forEachIndexed { index, pending ->
@@ -7114,14 +7139,6 @@ private fun DailySalesScreen(
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = { addDailySalesDraftLine() },
-                        enabled = isDraftLoaded && canPersistDraft && !isSaving && selectedProduct?.isActive == true && selectedUnit != null,
-                        modifier = Modifier.weight(1f)
-                    ) { Text(if (editingDraftLineId == null) "إضافة السطر" else "حفظ التعديل") }
-                    TextButton(onClick = { showMaterialPicker = true }, modifier = Modifier.weight(1f)) { Text("اختيار مادة") }
-                }
                 if (editingDraftLineId != null) {
                     TextButton(
                         onClick = { cancelEditingDailySalesDraftLine() },
