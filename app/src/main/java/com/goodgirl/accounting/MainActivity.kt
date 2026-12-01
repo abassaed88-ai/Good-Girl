@@ -36,6 +36,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BusinessCenter
 import androidx.compose.material.icons.filled.Inventory
@@ -299,6 +301,7 @@ private fun GoodGirlApp() {
     var accountLedgerId by remember { mutableStateOf<String?>(null) }
     var hasUnsavedChanges by remember { mutableStateOf(false) }
     var showUnsavedChangesDialog by remember { mutableStateOf(false) }
+    var showQuickCalculator by remember { mutableStateOf(false) }
     var pendingNavigationPage by remember { mutableStateOf<String?>(null) }
     val requestNavigation: (String) -> Unit = { destination ->
         if (activePage in setOf(
@@ -363,7 +366,7 @@ private fun GoodGirlApp() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = if (activePage == "dashboard") 0.dp else 68.dp)
+                        .padding(bottom = when (activePage) { "dashboard" -> 0.dp; "daily_sales", "pos" -> 76.dp; else -> 68.dp })
                 ) {
                     when (activePage) {
                 "cash" -> CashManagementScreen(
@@ -563,7 +566,42 @@ private fun GoodGirlApp() {
                 )
                     }
             }
-            if (activePage != "dashboard") {
+
+            if (activePage == "daily_sales" || activePage == "pos") {
+                DailySalesBottomNavigation(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(72.dp),
+                    onOpenDailySales = { },
+                    onOpenInventory = {
+                        productsReturnPage = "daily_sales"
+                        requestNavigation("products")
+                    },
+                    onOpenPurchases = { requestNavigation("purchases") },
+                    onOpenAccounts = { requestNavigation("accounts") },
+                    onOpenReports = { requestNavigation("reports") },
+                    onOpenSettings = { requestNavigation("settings") }
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 14.dp, bottom = 72.dp)
+                        .size(56.dp)
+                        .background(Color(0xFF087DBA), RoundedCornerShape(28.dp))
+                        .clickable { showQuickCalculator = true }
+                        .testTag("daily-sales-calculator"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Calculate,
+                        contentDescription = "حاسبة سريعة",
+                        tint = Color.White,
+                        modifier = Modifier.size(27.dp)
+                    )
+                }
+            }
+            if (activePage != "dashboard" && activePage !in setOf("daily_sales", "pos")) {
                 TextButton(
                     onClick = { requestNavigation("dashboard") },
                     modifier = Modifier
@@ -604,6 +642,9 @@ private fun GoodGirlApp() {
                         Text("رجوع", color = BrandOnPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
+            }
+            if (showQuickCalculator) {
+                QuickCalculatorDialog(onDismiss = { showQuickCalculator = false })
             }
             if (showUnsavedChangesDialog) {
                 AlertDialog(
@@ -6580,59 +6621,29 @@ private fun DailySalesScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.horizontalGradient(listOf(Color(0xFF087DAA), Color(0xFF00AFC0))), RoundedCornerShape(14.dp))
-                .padding(horizontal = 8.dp)
+                .background(
+                    Brush.horizontalGradient(listOf(Color(0xFF087DAA), Color(0xFF00AFC0))),
+                    RoundedCornerShape(14.dp)
+                )
+                .padding(horizontal = 5.dp, vertical = 3.dp)
                 .testTag("daily-sales-header"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            androidx.compose.material3.IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("daily-sales-back")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "رجوع", tint = Color.White
-                )
-            }
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ShoppingCart,
-                    contentDescription = null,
-                    tint = Color.White
-                )
-                Text(
-                    "المبيعات اليومية",
-                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 6.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-            androidx.compose.material3.IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("daily-sales-home")
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Home,
-                    contentDescription = "الرئيسية", tint = Color.White
-                )
-            }
             Box {
                 androidx.compose.material3.IconButton(
                     onClick = { headerMenuExpanded = true },
-                    modifier = Modifier.testTag("daily-sales-menu")
+                    modifier = Modifier.size(34.dp).testTag("daily-sales-menu")
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Menu,
-                        contentDescription = "القائمة", tint = Color.White
+                        contentDescription = "القائمة",
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
                     )
                 }
                 DropdownMenu(
@@ -6655,6 +6666,73 @@ private fun DailySalesScreen(
                     )
                 }
             }
+            androidx.compose.material3.IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(34.dp).testTag("daily-sales-home")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Home,
+                    contentDescription = "الرئيسية",
+                    tint = Color.White,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text("🧴", fontSize = 13.sp)
+                Text("Good Girl", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 9.sp, maxLines = 1)
+            }
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ShoppingCart,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    "المبيعات اليومية",
+                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 3.dp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CalendarMonth,
+                    contentDescription = "التاريخ",
+                    tint = Color.White,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    dayLabel,
+                    modifier = Modifier.testTag("daily-sales-header-date"),
+                    color = Color.White,
+                    fontSize = 9.sp,
+                    maxLines = 1
+                )
+            }
+            androidx.compose.material3.IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(34.dp).testTag("daily-sales-back")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "رجوع",
+                    tint = Color.White,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
 
 
@@ -6663,23 +6741,6 @@ private fun DailySalesScreen(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = { showMaterialPicker = true },
-                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-new-sale"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A6B5))
-            ) { Text("بيع جديد", fontSize = 11.sp, maxLines = 1) }
-            Button(
-                onClick = onOpenReports,
-                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-today-report"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087DAA))
-            ) { Text("تقرير اليوم", fontSize = 11.sp, maxLines = 1) }
-            Material3OutlinedTextField(
-                value = dailySalesSearchQuery,
-                onValueChange = { dailySalesSearchQuery = it },
-                modifier = Modifier.weight(2.0f).height(54.dp).testTag("daily-sales-ledger-search"),
-                label = { Text("بحث باسم الصنف أو الكود") },
-                singleLine = true
-            )
             TextButton(
                 onClick = {
                     val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
@@ -6703,8 +6764,25 @@ private fun DailySalesScreen(
                     dialog.datePicker.maxDate = System.currentTimeMillis()
                     dialog.show()
                 },
-                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-toolbar-date")
-            ) { Text("التاريخ: $dayLabel", color = Ink, fontSize = 11.sp, maxLines = 1) }
+                modifier = Modifier.weight(1.0f).testTag("daily-sales-toolbar-date")
+            ) { Text("التاريخ: $dayLabel", color = Ink, fontSize = 10.sp, maxLines = 1) }
+            Material3OutlinedTextField(
+                value = dailySalesSearchQuery,
+                onValueChange = { dailySalesSearchQuery = it },
+                modifier = Modifier.weight(2.0f).height(54.dp).testTag("daily-sales-ledger-search"),
+                label = { Text("بحث باسم الصنف أو الكود") },
+                singleLine = true
+            )
+            Button(
+                onClick = onOpenReports,
+                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-today-report"),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087DAA))
+            ) { Text("تقرير اليوم", fontSize = 11.sp, maxLines = 1) }
+            Button(
+                onClick = { showMaterialPicker = true },
+                modifier = Modifier.weight(1.0f).height(48.dp).testTag("daily-sales-new-sale"),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00A6B5))
+            ) { Text("بيع جديد", fontSize = 11.sp, maxLines = 1) }
         }
 
         Text(
@@ -6947,16 +7025,16 @@ private fun DailySalesScreen(
                             if (selectedProduct == null) {
                                 Text("اختر المادة أولاً لعرض الكمية والوحدات.", color = MutedText, fontSize = 12.sp)
                             } else {
+
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Button(
                                         onClick = {
-                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ONE
-                                            val next = current.subtract(BigDecimal.ONE)
-                                            if (next > BigDecimal.ZERO) quantity = next.stripTrailingZeros().toPlainString()
+                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                                            quantity = current.add(BigDecimal.ONE).stripTrailingZeros().toPlainString()
                                         },
                                         modifier = Modifier.width(42.dp),
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                                    ) { Text("−", fontSize = 20.sp) }
+                                    ) { Text("+", fontSize = 20.sp) }
                                     Material3OutlinedTextField(
                                         value = quantity,
                                         onValueChange = { quantity = it },
@@ -6967,12 +7045,13 @@ private fun DailySalesScreen(
                                     )
                                     Button(
                                         onClick = {
-                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                                            quantity = current.add(BigDecimal.ONE).stripTrailingZeros().toPlainString()
+                                            val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                            val next = current.subtract(BigDecimal.ONE)
+                                            if (next > BigDecimal.ZERO) quantity = next.stripTrailingZeros().toPlainString()
                                         },
                                         modifier = Modifier.width(42.dp),
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                                    ) { Text("+", fontSize = 20.sp) }
+                                    ) { Text("−", fontSize = 20.sp) }
                                 }
                                 Text("الوحدات المتاحة", color = MutedText, fontSize = 11.sp)
                                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -7039,14 +7118,14 @@ private fun DailySalesScreen(
                                 singleLine = true
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                TextButton(onClick = { cancelEditingDailySalesDraftLine() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
+                                    Text("إلغاء")
+                                }
                                 Button(
                                     onClick = { addDailySalesDraftLine() },
                                     enabled = isDraftLoaded && canPersistDraft && !isSaving && selectedProduct?.isActive == true && selectedUnit != null,
                                     modifier = Modifier.weight(1f)
                                 ) { Text(if (editingDraftLineId == null) "موافق" else "حفظ التعديل") }
-                                TextButton(onClick = { cancelEditingDailySalesDraftLine() }, enabled = !isSaving, modifier = Modifier.weight(1f)) {
-                                    Text("إلغاء")
-                                }
                             }
                         }
                     }
@@ -7208,18 +7287,46 @@ private fun DailySalesScreen(
             }
         }
 
-        TextButton(onClick = onOpenFullInvoice) {
-            Text("فتح فاتورة بيع متعددة المواد")
-        }
 
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
         ) {
-            SummaryCard("إجمالي المبيعات", formatCurrencyTotals(salesTotals), "لليوم المحدد", BrandBlue, Modifier.width(220.dp))
-            SummaryCard("إجمالي الأرباح", formatCurrencyTotals(profitTotals), "بعد خصومات الفواتير", SoftGreen, Modifier.width(220.dp))
-            SummaryCard("المصروفات", formatCurrencyTotals(expenseTotals), "لليوم المحدد", SoftRed, Modifier.width(220.dp))
-            SummaryCard("عدد العمليات", rows.size.toString(), "عملية بيع في اليوم", BrandBlue, Modifier.width(220.dp))
+            Card(
+                modifier = Modifier.width(960.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFC9F3F0))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.width(170.dp).padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Filled.BarChart, contentDescription = null, tint = Color(0xFF079EAD), modifier = Modifier.size(22.dp))
+                        Text("مجاميع الجدول", color = Color(0xFF075B80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Box(Modifier.width(1.dp).height(48.dp).background(Color(0xFF70CBC5)))
+                    DailySalesSummaryMetric("المبيعات", formatCurrencyTotals(salesTotals), BrandBlue)
+                    Box(Modifier.width(1.dp).height(48.dp).background(Color(0xFF70CBC5)))
+                    DailySalesSummaryMetric("الأرباح", formatCurrencyTotals(profitTotals), SoftGreen)
+                    Box(Modifier.width(1.dp).height(48.dp).background(Color(0xFF70CBC5)))
+                    DailySalesSummaryMetric("المصروفات", formatCurrencyTotals(expenseTotals), SoftRed)
+                    Box(Modifier.width(1.dp).height(48.dp).background(Color(0xFF70CBC5)))
+                    DailySalesSummaryMetric("عدد العمليات", rows.size.toString(), BrandBlue)
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Button(
+                onClick = { showMaterialPicker = true },
+                modifier = Modifier.testTag("daily-sales-add-line")
+            ) { Text("إضافة سطر  +") }
         }
     }
 
@@ -7577,6 +7684,162 @@ private fun formatCurrencyTotals(values: Map<String, BigDecimal>): String {
 }
 
 @Composable
+
+@Composable
+private fun DailySalesSummaryMetric(
+    title: String,
+    value: String,
+    accent: Color
+) {
+    Column(
+        modifier = Modifier.width(194.dp).padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(title, color = Color(0xFF124D67), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(value, color = accent, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+private fun DailySalesBottomNavigation(
+    modifier: Modifier = Modifier,
+    onOpenDailySales: () -> Unit,
+    onOpenInventory: () -> Unit,
+    onOpenPurchases: () -> Unit,
+    onOpenAccounts: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .background(CardSurface, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .padding(horizontal = 3.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        DailySalesBottomNavigationItem("المبيعات اليومية", Icons.Filled.ShoppingCart, true, Modifier.weight(1f), onOpenDailySales)
+        DailySalesBottomNavigationItem("المخزون", Icons.Filled.Inventory, false, Modifier.weight(1f), onOpenInventory)
+        DailySalesBottomNavigationItem("المشتريات", Icons.Filled.BusinessCenter, false, Modifier.weight(1f), onOpenPurchases)
+        DailySalesBottomNavigationItem("الحسابات", Icons.Filled.AccountBalance, false, Modifier.weight(1f), onOpenAccounts)
+        DailySalesBottomNavigationItem("التقارير", Icons.Filled.BarChart, false, Modifier.weight(1f), onOpenReports)
+        DailySalesBottomNavigationItem("الإعدادات", Icons.Filled.Settings, false, Modifier.weight(1f), onOpenSettings)
+    }
+}
+
+@Composable
+private fun DailySalesBottomNavigationItem(
+    title: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .background(
+                if (selected) Color(0xFF08AAB6) else Color.Transparent,
+                RoundedCornerShape(11.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 2.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = if (selected) Color.White else BrandBlue,
+            modifier = Modifier.size(19.dp)
+        )
+        Text(
+            title,
+            color = if (selected) Color.White else Ink,
+            fontSize = 8.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun QuickCalculatorDialog(onDismiss: () -> Unit) {
+    var firstValue by remember { mutableStateOf("") }
+    var secondValue by remember { mutableStateOf("") }
+    var operation by remember { mutableStateOf("+") }
+    var result by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("quick-calculator-dialog"),
+        title = { Text("حاسبة سريعة", color = BrandBlue, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Material3OutlinedTextField(
+                    value = firstValue,
+                    onValueChange = { firstValue = it; result = null },
+                    modifier = Modifier.fillMaxWidth().testTag("quick-calculator-first"),
+                    label = { Text("الرقم الأول") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("+", "−", "×", "÷").forEach { symbol ->
+                        Button(
+                            onClick = { operation = symbol; result = null },
+                            modifier = Modifier.weight(1f).testTag("quick-calculator-op-$symbol"),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (operation == symbol) BrandBlue else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (operation == symbol) Color.White else Ink
+                            ),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 4.dp)
+                        ) { Text(symbol, fontSize = 18.sp) }
+                    }
+                }
+                Material3OutlinedTextField(
+                    value = secondValue,
+                    onValueChange = { secondValue = it; result = null },
+                    modifier = Modifier.fillMaxWidth().testTag("quick-calculator-second"),
+                    label = { Text("الرقم الثاني") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                result?.let {
+                    Text("النتيجة: $it", modifier = Modifier.testTag("quick-calculator-result"), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val first = firstValue.trim().toBigDecimalOrNull()
+                    val second = secondValue.trim().toBigDecimalOrNull()
+                    result = if (first == null || second == null) {
+                        "أدخل رقمين صحيحين"
+                    } else {
+                        runCatching {
+                            when (operation) {
+                                "+" -> first.add(second)
+                                "−" -> first.subtract(second)
+                                "×" -> first.multiply(second)
+                                else -> {
+                                    require(second.compareTo(BigDecimal.ZERO) != 0) { "لا يمكن القسمة على صفر" }
+                                    first.divide(second, 6, java.math.RoundingMode.HALF_UP)
+                                }
+                            }.stripTrailingZeros().toPlainString()
+                        }.getOrElse { it.message ?: "تعذر إجراء العملية" }
+                    }
+                },
+                modifier = Modifier.testTag("quick-calculator-evaluate")
+            ) { Text("احسب") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("إغلاق") }
+        }
+    )
+}
+
 private fun SummaryCard(
     title: String,
     value: String,
