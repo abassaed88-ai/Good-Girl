@@ -7714,7 +7714,8 @@ private fun DailySalesBottomNavigation(
     Row(
         modifier = modifier
             .background(CardSurface, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-            .padding(horizontal = 3.dp, vertical = 4.dp),
+            .padding(horizontal = 3.dp, vertical = 4.dp)
+            .testTag("daily-sales-bottom-navigation"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
