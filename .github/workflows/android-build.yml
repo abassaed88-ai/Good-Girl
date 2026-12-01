@@ -105,10 +105,29 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            test_status=0
-            gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace || test_status=$?
+            # Preserve the complete instrumentation result while always attempting
+            # screenshot export, including when a different Android test fails.
+            set +e
+            gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace
+            test_status=$?
+
             mkdir -p artifacts/daily-sales
-            adb pull /sdcard/Android/data/com.goodgirl.accounting/files/daily-sales-reference.png artifacts/daily-sales/daily-sales-reference.png || echo "::warning::Screenshot pull failed."
+            screenshot_path="files/daily-sales-reference.png"
+            if adb shell run-as com.goodgirl.accounting test -s "$screenshot_path"; then
+              adb exec-out run-as com.goodgirl.accounting cat "$screenshot_path" > artifacts/daily-sales/daily-sales-reference.png
+              export_status=$?
+              if [ "$export_status" -eq 0 ] && [ -s artifacts/daily-sales/daily-sales-reference.png ]; then
+                echo "Daily-sales screenshot exported successfully."
+                ls -lh artifacts/daily-sales/daily-sales-reference.png
+              else
+                echo "::warning::Screenshot export command did not produce a non-empty PNG."
+                rm -f artifacts/daily-sales/daily-sales-reference.png
+              fi
+            else
+              echo "::warning::Daily-sales screenshot was not found in the app-private files directory."
+              adb shell run-as com.goodgirl.accounting ls -la files || true
+            fi
+
             exit "$test_status"
 
       - name: Upload Android instrumentation test reports
