@@ -144,7 +144,7 @@ class PeriodClosingRepository(private val database: AccountingDatabase) {
             PeriodClosingGuard.ensureOpen(database, closingEntry.currencyCode, occurredAt)
 
             val originalLines = database.journalLineDao().getForEntry(closingEntry.id)
-            require(originalLines.size >= 2) { "قيد الإقفال الأصلي غير مكتمل" }
+            require(originalLines.isEmpty() || originalLines.size >= 2) { "قيد الإقفال الأصلي غير مكتمل" }
             val originalDebit = originalLines.fold(BigDecimal.ZERO) { total, line ->
                 total.add(BigDecimal(line.debit))
             }
