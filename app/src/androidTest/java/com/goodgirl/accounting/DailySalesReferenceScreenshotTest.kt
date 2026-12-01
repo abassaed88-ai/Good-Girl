@@ -40,9 +40,9 @@ class DailySalesReferenceScreenshotTest {
 
         val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val outputDirectory = context.getExternalFilesDir(null)
-            ?: throw AssertionError("External app storage is not available")
-        val outputFile = File(outputDirectory, "daily-sales-reference.png")
+        // Keep the image inside the debuggable app sandbox. CI extracts it with
+        // "adb exec-out run-as ...", avoiding scoped-storage / external-path issues.
+        val outputFile = File(context.filesDir, "daily-sales-reference.png")
         FileOutputStream(outputFile).use { stream ->
             assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
         }
