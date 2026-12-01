@@ -105,9 +105,11 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace
+            test_status=0
+            gradle :app:connectedDebugAndroidTest --no-daemon --console=plain --stacktrace || test_status=$?
             mkdir -p artifacts/daily-sales
-            adb pull /sdcard/Android/data/com.goodgirl.accounting/files/daily-sales-reference.png artifacts/daily-sales/daily-sales-reference.png
+            adb pull /sdcard/Android/data/com.goodgirl.accounting/files/daily-sales-reference.png artifacts/daily-sales/daily-sales-reference.png || echo "::warning::Screenshot pull failed."
+            exit "$test_status"
 
       - name: Upload Android instrumentation test reports
         if: always()
