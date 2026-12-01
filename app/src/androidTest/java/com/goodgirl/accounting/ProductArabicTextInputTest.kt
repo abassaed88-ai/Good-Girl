@@ -50,11 +50,9 @@ class ProductArabicTextInputTest {
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("daily-sales-material-cell").performClick()
-        composeRule.waitForIdle()
 
         assertArabicCharactersAppearOneByOne(
-            composeRule.onNodeWithTag("daily-sales-product-search"),
+            composeRule.onNodeWithTag("daily-sales-product-search-inline").performScrollTo(),
             "عطر الياسمين"
         )
     }
