@@ -6652,6 +6652,9 @@ private fun DailySalesScreen(
                     " سطراً. بقيت السطور غير المرحلة في المسودة. " +
                     (error.message ?: "تعذر إكمال الترحيل")
             } finally {
+                // Reconfirm the final (possibly empty) snapshot after posting finishes.
+                // This keeps navigation blocked until the debounced draft save is complete.
+                isDraftPersisted = false
                 isSaving = false
             }
         }
