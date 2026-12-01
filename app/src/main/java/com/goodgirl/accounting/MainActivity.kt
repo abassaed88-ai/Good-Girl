@@ -7685,8 +7685,6 @@ private fun formatCurrencyTotals(values: Map<String, BigDecimal>): String {
 }
 
 @Composable
-
-@Composable
 private fun DailySalesSummaryMetric(
     title: String,
     value: String,
@@ -7842,6 +7840,7 @@ private fun QuickCalculatorDialog(onDismiss: () -> Unit) {
     )
 }
 
+@Composable
 private fun SummaryCard(
     title: String,
     value: String,
