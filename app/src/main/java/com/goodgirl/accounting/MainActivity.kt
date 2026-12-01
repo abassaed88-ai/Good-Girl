@@ -7323,7 +7323,7 @@ private fun DailySalesScreen(
                                         Box {
                                             TextButton(
                                                 onClick = { unitMenuExpanded = true },
-                                                modifier = Modifier.fillMaxWidth(),
+                                                modifier = Modifier.fillMaxWidth().testTag("daily-sales-unit-picker"),
                                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                                             ) {
                                                 Text(selectedUnit?.unitName ?: selectedProduct.baseUnit, fontSize = 10.sp)
@@ -7791,7 +7791,11 @@ private fun DailySalesScreen(
 
     if (showMaterialPicker) {
         Dialog(onDismissRequest = { showMaterialPicker = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxWidth().padding(16.dp), shape = RoundedCornerShape(18.dp), color = CardSurface) {
+            Surface(
+                Modifier.fillMaxWidth().padding(16.dp).testTag("daily-sales-material-picker-dialog"),
+                shape = RoundedCornerShape(18.dp),
+                color = CardSurface
+            ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("اختيار المادة", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Material3OutlinedTextField(
@@ -7816,7 +7820,10 @@ private fun DailySalesScreen(
                         }
                     }
                     filteredProducts.forEach { product ->
-                        TextButton(onClick = { selectDailySalesProduct(product) }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(
+                            onClick = { selectDailySalesProduct(product) },
+                            modifier = Modifier.fillMaxWidth().testTag("daily-sales-product-option-${product.id}")
+                        ) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(product.name, color = Ink, fontWeight = FontWeight.SemiBold)
                                 Text("الرمز: ${product.sku.ifBlank { "—" }} · المتوفر: ${product.stockQuantity} ${product.baseUnit} · ${product.priceCurrencyCode}", color = MutedText, fontSize = 10.sp)
