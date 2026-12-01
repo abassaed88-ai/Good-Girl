@@ -83,4 +83,32 @@ class DailySalesHeaderReferenceTest {
         }
         composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
     }
+    @Test
+    fun dailySalesToolbarShowsSearchReportDateAndNewSaleActions() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("daily-sales-ledger-search")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("daily-sales-toolbar-date")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-ledger-search")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-today-report")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-new-sale")
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag("daily-sales-new-sale").performClick()
+        composeRule.onNodeWithText("اختيار المادة").assertIsDisplayed()
+    }
+
 }
