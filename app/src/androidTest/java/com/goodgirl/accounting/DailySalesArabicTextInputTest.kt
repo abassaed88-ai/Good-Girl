@@ -53,8 +53,8 @@ class DailySalesArabicTextInputTest {
                 .performScrollTo()
                 .performClick()
 
-            composeRule.onNodeWithTag("daily-sales-material-cell").performClick()
-            val searchField = composeRule.onNodeWithTag("daily-sales-product-search")
+            val searchField = composeRule.onNodeWithTag("daily-sales-product-search-inline")
+            searchField.performScrollTo()
             assertArabicCharactersAppearOneByOne(searchField, "عطر ورد")
             searchField.performTextClearance()
 
