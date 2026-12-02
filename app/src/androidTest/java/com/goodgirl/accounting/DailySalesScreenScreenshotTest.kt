@@ -7,7 +7,6 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -185,10 +184,11 @@ class DailySalesScreenScreenshotTest {
             // are visible between the item/quantity and customer/expense columns.
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                 .performTouchInput {
-                    swipeRight(
-                        start = Offset(size.width * 0.20f, center.y),
-                        end = Offset(size.width * 0.75f, center.y)
-                    )
+                    val start = Offset(center.x * 0.40f, center.y)
+                    val end = Offset(center.x * 1.50f, center.y)
+                    down(start)
+                    moveTo(end, delayMillis = 300L)
+                    up()
                 }
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("daily-sales-entry-price-header").assertIsDisplayed()
