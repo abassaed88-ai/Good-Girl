@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.goodgirl.accounting.data.ActivePeriodClosure
 import com.goodgirl.accounting.data.JournalRepository
@@ -308,7 +309,7 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
 
         Button(
             onClick = { showConfirmation = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("period-close-review"),
             enabled = !saving && preview != null && selectedEquity != null && startAt <= endAt
         ) { Text(if (saving) "جارٍ الإغلاق..." else "مراجعة وتنفيذ الإغلاق") }
     }
@@ -327,6 +328,7 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
             confirmButton = {
                 Button(
                     enabled = !saving,
+                    modifier = Modifier.testTag("period-close-confirm"),
                     onClick = {
                         showConfirmation = false
                         saving = true
