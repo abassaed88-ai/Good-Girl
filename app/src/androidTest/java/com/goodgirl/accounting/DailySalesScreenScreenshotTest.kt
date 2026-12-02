@@ -154,6 +154,11 @@ class DailySalesScreenScreenshotTest {
                 "daily-sales-summary-expenses",
                 "daily-sales-summary-count"
             )
+            // The summary strip sits below the ledger on a phone-sized viewport.
+            // Scroll the vertical page to it before asserting the four horizontal cells.
+            composeRule.onNodeWithTag("daily-sales-summary-strip")
+                .performScrollTo()
+                .assertIsDisplayed()
             val summaryCenters = summaryTags.map { tag ->
                 composeRule.onNodeWithTag(tag).assertIsDisplayed()
                 composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center.y
