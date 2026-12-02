@@ -38,6 +38,7 @@ class PeriodClosingScreenUiTest {
             }.isSuccess
         }
         composeRule.onNodeWithTag("period-close-review")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertIsEnabled()
             .performClick()
