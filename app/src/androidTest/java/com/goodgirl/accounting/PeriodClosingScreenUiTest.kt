@@ -37,8 +37,9 @@ class PeriodClosingScreenUiTest {
                 composeRule.onNodeWithTag("period-close-review").assertIsEnabled()
             }.isSuccess
         }
+        composeRule.onNodeWithTag("period-close-scroll-container")
+            .performTouchInput { repeat(4) { swipeUp() } }
         composeRule.onNodeWithTag("period-close-review")
-            .performScrollTo()
             .assertIsDisplayed()
             .assertIsEnabled()
             .performClick()
