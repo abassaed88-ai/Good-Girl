@@ -152,6 +152,11 @@ class DailySalesExpenseEditorUiTest {
             assertNull(runBlocking { database.invoiceDao().findByInvoiceNumber(invoiceNumber) })
 
             // Reopen the editor to prove the saved expense is restored from the persisted draft.
+            composeRule.waitUntil(10_000) {
+                runCatching {
+                    composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertIsEnabled()
+                }.isSuccess
+            }
             composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .performClick()
