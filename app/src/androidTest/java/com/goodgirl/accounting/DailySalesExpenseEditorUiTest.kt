@@ -115,7 +115,12 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // Scroll the pending-row cell into view through its horizontal and vertical ancestors.
+            // The expense column is beyond the initial RTL viewport. Reveal it first,
+            // then let the vertical scroll bring the row into the phone viewport.
+            composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                .performScrollTo()
+                .performTouchInput { swipeRight() }
+            composeRule.waitForIdle()
             composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
