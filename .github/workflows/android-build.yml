@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [ main, development, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129, feature/daily-sales-empty-ledger-20261129, feature/daily-sales-pdf-export-20261129, feature/daily-sales-navigation-calculator-20261129, feature/daily-sales-integration-safe-20261129, feature/daily-sales-android-qa-fixes-20261129, fix/daily-sales-party-touch-ui-20261129, fix/period-close-zero-result-20261201 ]
+    branches: [ main, development, test/daily-sales-expense-editor-20261202, hardening/inventory-accounting-20261123, ui/daily-sales-reference-layout-20261129, feature/daily-sales-integrated-screen-20261129, feature/daily-sales-empty-ledger-20261129, feature/daily-sales-pdf-export-20261129, feature/daily-sales-navigation-calculator-20261129, feature/daily-sales-integration-safe-20261129, feature/daily-sales-android-qa-fixes-20261129, fix/daily-sales-party-touch-ui-20261129, fix/period-close-zero-result-20261201 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
