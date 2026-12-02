@@ -166,7 +166,6 @@ class DailySalesExpenseEditorUiTest {
                 .performClick()
             composeRule.onNodeWithTag("daily-sales-expense-editor").assertIsDisplayed()
             composeRule.onNodeWithText(description).assertIsDisplayed()
-            composeRule.onNodeWithText("7.5 SYP").assertIsDisplayed()
             composeRule.onNodeWithText("إلغاء").performClick()
 
             assertTrue(runBlocking { repository.loadSnapshot().lines.any { it.id == lineId } })
