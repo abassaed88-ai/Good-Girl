@@ -136,6 +136,20 @@ class DailySalesScreenScreenshotTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+            val summaryTags = listOf(
+                "daily-sales-summary-sales",
+                "daily-sales-summary-profit",
+                "daily-sales-summary-expenses",
+                "daily-sales-summary-count"
+            )
+            val summaryCenters = summaryTags.map { tag ->
+                composeRule.onNodeWithTag(tag).assertIsDisplayed()
+                composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center.y
+            }
+            assertTrue(
+                "Daily sales totals must appear in one horizontal strip",
+                summaryCenters.maxOrNull()!! - summaryCenters.minOrNull()!! < 8f
+            )
             val screen = saveScreenshot("daily-sales-screen.png")
 
             val ledgerViewportWidth = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
