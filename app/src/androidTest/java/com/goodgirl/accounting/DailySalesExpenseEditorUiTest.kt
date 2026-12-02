@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -112,6 +114,9 @@ class DailySalesExpenseEditorUiTest {
                 composeRule.onAllNodesWithTag("daily-sales-expense-cell-$lineId")
                     .fetchSemanticsNodes().isNotEmpty()
             }
+            // The expense column is in the horizontally hidden part of the RTL grid.
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performTouchInput { swipeRight() }
             composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
