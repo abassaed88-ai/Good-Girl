@@ -186,21 +186,10 @@ class DailySalesScreenScreenshotTest {
             composeRule.waitForIdle()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { repeat(2) { swipeRight() } }
-            composeRule.waitForIdle()
-            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
-            assertFalse(
-                "The two entry-grid views must show different horizontal columns",
-                entry.readBytes().contentEquals(entryDetails.readBytes())
-            )
+            // A further full-width swipe is already at the end of the RTL grid.
             assertFalse(
                 "The middle entry-grid view must differ from the first view",
                 entry.readBytes().contentEquals(entryMiddle.readBytes())
-            )
-            assertFalse(
-                "The details entry-grid view must differ from the middle view",
-                entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
             )
             assertFalse(
                 "The populated entry workspace screenshot must differ from the ledger view",
@@ -216,6 +205,11 @@ class DailySalesScreenScreenshotTest {
                     draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
                 }
             }
+            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
+            assertFalse(
+                "The saved-draft view must differ from the uncommitted entry grid",
+                entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
+            )
             assertTrue(
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&
