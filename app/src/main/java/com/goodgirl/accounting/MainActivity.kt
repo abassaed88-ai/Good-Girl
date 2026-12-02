@@ -207,7 +207,7 @@ internal fun appPaletteFor(
 private val homeShortcutOptions = listOf(
     "daily_sales" to "المبيعات اليومية",
     "price_settings" to "تحديد سعر البيع",
-    "sales" to "المبيعات والفواتير",
+    "sales" to "سجل فواتير البيع",
     "purchases" to "المشتريات",
     "products" to "المنتجات والمخزون",
     "parties" to "العملاء والموردون",
@@ -2068,7 +2068,7 @@ private fun InvoiceManagementScreen(
     val barcodeLinkCandidates = products.filter {
         draftLines.isEmpty() || it.priceCurrencyCode == currencyCode
     }
-    val screenTitle = if (kind == "SALE") "فاتورة بيع جديدة" else "فاتورة شراء جديدة"
+    val screenTitle = if (kind == "SALE") "سجل فواتير البيع" else "فاتورة شراء جديدة"
     val unitPriceLabel = if (kind == "SALE") "سعر البيع للوحدة" else "كلفة الشراء للوحدة"
 
     val subtotal = draftLines.fold(BigDecimal.ZERO) { total, line ->
@@ -2111,11 +2111,16 @@ private fun InvoiceManagementScreen(
         TextButton(onClick = onBack) { Text("العودة إلى لوحة التحكم") }
         Text(screenTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
         Text(
-            if (kind == "SALE") "اختيار المواد والكميات وتسجيل المقبوض والمتبقي" else "تسجيل المواد الواردة وتحديث كلفة المخزون",
+            if (kind == "SALE") {
+                "استعراض الفواتير المرحلة وتصديرها إلى PDF وتسجيل قبض الدفعات؛ إدخال المبيعات يتم حصراً من شاشة المبيعات اليومية."
+            } else {
+                "تسجيل المواد الواردة وتحديث كلفة المخزون."
+            },
             color = MutedText,
             fontSize = 13.sp
         )
 
+        if (kind == "PURCHASE") {
         Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = CardSurface)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("بيانات الفاتورة", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Ink)
@@ -2360,8 +2365,16 @@ private fun InvoiceManagementScreen(
             }
         }
 
+        }
+
         val recentInvoices = invoices.filter { it.kind == kind }.take(10)
-        Text("آخر الفواتير (" + recentInvoices.size + ")", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
+        Text(
+            (if (kind == "SALE") "آخر فواتير البيع (" else "آخر فواتير الشراء (") + recentInvoices.size + ")",
+            modifier = Modifier.testTag("invoice-history-title"),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Ink
+        )
         recentInvoices.forEach { invoice ->
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = CardSurface)) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
