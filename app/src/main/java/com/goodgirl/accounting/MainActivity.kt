@@ -7236,36 +7236,45 @@ private fun DailySalesScreen(
             shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(containerColor = CardSurface)
         ) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    Modifier.weight(1f).testTag("daily-sales-summary-sales"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("إجمالي المبيعات", color = MutedText, fontSize = 10.sp)
-                        Text(formatCurrencyTotals(salesTotals), color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("إجمالي الأرباح", color = MutedText, fontSize = 10.sp)
-                        Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
+                    Text("المبيعات", color = MutedText, fontSize = 10.sp, maxLines = 1)
+                    Text(formatCurrencyTotals(salesTotals), color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
                 }
-                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+                Column(
+                    Modifier.weight(1f).testTag("daily-sales-summary-profit"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("إجمالي المصروفات", color = MutedText, fontSize = 10.sp)
-                        Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("عدد العمليات", color = MutedText, fontSize = 10.sp)
-                        Text(operationCount.toString() + " عملية", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
+                    Text("الأرباح", color = MutedText, fontSize = 10.sp, maxLines = 1)
+                    Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
+                }
+                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+                Column(
+                    Modifier.weight(1f).testTag("daily-sales-summary-expenses"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("المصروفات", color = MutedText, fontSize = 10.sp, maxLines = 1)
+                    Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
+                }
+                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+                Column(
+                    Modifier.weight(1f).testTag("daily-sales-summary-count"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("العمليات", color = MutedText, fontSize = 10.sp, maxLines = 1)
+                    Text(operationCount.toString(), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
                 }
             }
         }
