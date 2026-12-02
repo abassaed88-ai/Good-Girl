@@ -182,12 +182,25 @@ class DailySalesScreenScreenshotTest {
 
             // Capture the opposite side of the wide RTL entry grid as a separate view.
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { repeat(3) { swipeRight() } }
+                .performTouchInput { swipeRight() }
+            composeRule.waitForIdle()
+            val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
+
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performTouchInput { repeat(2) { swipeRight() } }
             composeRule.waitForIdle()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
             assertFalse(
                 "The two entry-grid views must show different horizontal columns",
                 entry.readBytes().contentEquals(entryDetails.readBytes())
+            )
+            assertFalse(
+                "The middle entry-grid view must differ from the first view",
+                entry.readBytes().contentEquals(entryMiddle.readBytes())
+            )
+            assertFalse(
+                "The details entry-grid view must differ from the middle view",
+                entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
             )
             assertFalse(
                 "The populated entry workspace screenshot must differ from the ledger view",
@@ -207,6 +220,7 @@ class DailySalesScreenScreenshotTest {
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&
                     entry.length() > 1_000L &&
+                    entryMiddle.length() > 1_000L &&
                     entryDetails.length() > 1_000L
             )
         } finally {
