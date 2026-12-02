@@ -31,24 +31,27 @@ class DailySalesReferenceScreenshotTest {
         composeRule.onNodeWithTag("daily-sales-bottom-navigation").assertIsDisplayed()
         composeRule.waitForIdle()
 
-        // Capture with the emulator shell while the app is still installed and
-        // the daily-sales screen is visible. The shared path survives Gradle's
-        // uninstall/cleanup after connectedDebugAndroidTest finishes.
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // executeShellCommand launches a command directly; use sh -c so
-        // the && operators are interpreted by a shell instead of passed as
-        // literal screencap arguments.
-        val output = instrumentation.uiAutomation.executeShellCommand(
-            "sh -c 'screencap -p /sdcard/daily-sales-reference.png && " +
-                "test -s /sdcard/daily-sales-reference.png && " +
-                "echo DAILY_SALES_SCREENSHOT_OK'"
+        // Capture directly to shared emulator storage. executeShellCommand
+        // executes one command at a time; compound shell expressions and
+        // marker parsing are intentionally avoided because the returned
+        // descriptor is the command's stdout, not its exit status.
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        runShellCommand(automation.executeShellCommand("rm -f /sdcard/daily-sales-reference.png"))
+        runShellCommand(automation.executeShellCommand("screencap -p /sdcard/daily-sales-reference.png"))
+
+        // Verify the file independently so the CI script can adb-pull it
+        // after connectedDebugAndroidTest completes.
+        val listing = runShellCommand(
+            automation.executeShellCommand("ls -l /sdcard/daily-sales-reference.png")
         )
-        val commandOutput = ParcelFileDescriptor.AutoCloseInputStream(output)
-            .bufferedReader()
-            .use { it.readText() }
         assertTrue(
-            "Daily-sales emulator screenshot was not captured by the emulator shell: $commandOutput",
-            commandOutput.contains("DAILY_SALES_SCREENSHOT_OK")
+            "Daily-sales screenshot is missing from shared emulator storage: $listing",
+            listing.contains("daily-sales-reference.png")
         )
     }
+
+    private fun runShellCommand(descriptor: ParcelFileDescriptor): String =
+        ParcelFileDescriptor.AutoCloseInputStream(descriptor)
+            .bufferedReader()
+            .use { it.readText() }
 }
