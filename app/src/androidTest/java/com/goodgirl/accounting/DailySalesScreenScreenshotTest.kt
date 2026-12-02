@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -180,10 +181,18 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-material-cell").assertIsDisplayed()
             val entry = saveScreenshot("daily-sales-entry.png")
 
-            // Capture the opposite side of the wide RTL entry grid as a separate view.
+            // Move partway across the RTL entry grid so the price and profit columns
+            // are visible between the item/quantity and customer/expense columns.
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { swipeRight() }
+                .performTouchInput {
+                    swipeRight(
+                        start = Offset(size.width * 0.20f, center.y),
+                        end = Offset(size.width * 0.75f, center.y)
+                    )
+                }
             composeRule.waitForIdle()
+            composeRule.onNodeWithText("المبيع").assertIsDisplayed()
+            composeRule.onNodeWithText("الأرباح").assertIsDisplayed()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
             // A further full-width swipe is already at the end of the RTL grid.
