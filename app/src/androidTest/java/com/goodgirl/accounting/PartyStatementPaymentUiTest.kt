@@ -63,6 +63,12 @@ class PartyStatementPaymentUiTest {
                 .performScrollTo()
                 .performClick()
             composeRule.onNodeWithText("الموردون").performClick()
+            // Party records are observed asynchronously by the screen. Wait for the
+            // newly committed fixture to enter the supplier list before scrolling to it.
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText(supplierName)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
             composeRule.onNodeWithText(supplierName)
                 .performScrollTo()
                 .assertIsDisplayed()
