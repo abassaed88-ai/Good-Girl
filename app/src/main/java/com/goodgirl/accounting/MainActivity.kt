@@ -7426,7 +7426,7 @@ private fun DailySalesScreen(
                             }
                             Box(Modifier.width(90.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    if (selectedProduct == null) "احفظ السطر أولاً" else "بعد إضافة السطر",
+                                    if (selectedProduct == null) "احفظ السطر أولاً" else "أضف المصروف بعد حفظ السطر",
                                     color = MutedText,
                                     fontSize = 9.sp,
                                     textAlign = TextAlign.Center
