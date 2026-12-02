@@ -114,7 +114,10 @@ class DailySalesExpenseEditorUiTest {
                 composeRule.onAllNodesWithTag("daily-sales-expense-cell-$lineId")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            // The expense column is in the horizontally hidden part of the RTL grid.
+            // Reveal the entry workspace vertically before moving across its RTL columns.
+            composeRule.onNodeWithTag("daily-sales-entry-workspace")
+                .performScrollTo()
+                .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                 .performTouchInput { swipeRight() }
             composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
