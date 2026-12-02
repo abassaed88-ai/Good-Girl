@@ -7470,7 +7470,8 @@ private fun DailySalesScreen(
                                 Text(customers.firstOrNull { it.id == pending.customerId }?.name ?: "نقدي", Modifier.width(140.dp).padding(horizontal = 3.dp), color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
                                 Box(
                                     Modifier.width(90.dp)
-                                        .clickable(enabled = !isSaving) { beginEditingDailySalesExpenses(pending) }
+                                        .clickable(enabled = !isSaving && isDraftPersisted) { beginEditingDailySalesExpenses(pending) }
+                                        .testTag("daily-sales-expense-cell-${pending.id}")
                                         .padding(horizontal = 3.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -7892,7 +7893,8 @@ private fun DailySalesScreen(
         Dialog(onDismissRequest = { cancelDailySalesExpenseEditor() }) {
             Surface(shape = RoundedCornerShape(18.dp), color = CardSurface) {
                 Column(
-                    Modifier.fillMaxWidth().padding(18.dp).verticalScroll(rememberScrollState()),
+                    Modifier.fillMaxWidth().padding(18.dp).verticalScroll(rememberScrollState())
+                        .testTag("daily-sales-expense-editor"),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("مصروفات سطر المبيعة", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -7929,14 +7931,14 @@ private fun DailySalesScreen(
                     Material3OutlinedTextField(
                         value = expenseDescription,
                         onValueChange = { expenseDescription = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-expense-description"),
                         label = { Text("بيان المصروف") },
                         singleLine = true
                     )
                     Material3OutlinedTextField(
                         value = expenseAmount,
                         onValueChange = { expenseAmount = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-expense-amount"),
                         label = { Text("المبلغ") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true
@@ -7976,14 +7978,20 @@ private fun DailySalesScreen(
                         )
                     }
                     expenseMessage?.let { Text(it, color = if (it.startsWith("تم")) SoftGreen else SoftRed, fontSize = 11.sp) }
-                    Button(onClick = { addDailySalesExpense() }, modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { addDailySalesExpense() },
+                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-expense-add")
+                    ) {
                         Text("إضافة المصروف إلى السطر")
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { cancelDailySalesExpenseEditor() }, modifier = Modifier.weight(1f)) {
                             Text("إلغاء")
                         }
-                        Button(onClick = { saveDailySalesExpenseEditor() }, modifier = Modifier.weight(1f)) {
+                        Button(
+                            onClick = { saveDailySalesExpenseEditor() },
+                            modifier = Modifier.weight(1f).testTag("daily-sales-expense-save")
+                        ) {
                             Text("حفظ المصروفات")
                         }
                     }
