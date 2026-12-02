@@ -119,9 +119,21 @@ class DailySalesScreenScreenshotTest {
                             quantity = "2",
                             unitPrice = "25",
                             unitName = "قطعة"
+                        ),
+                        InvoiceLineDraft(
+                            productId = productId,
+                            quantity = "3",
+                            unitPrice = "30",
+                            unitName = "قطعة"
+                        ),
+                        InvoiceLineDraft(
+                            productId = productId,
+                            quantity = "1",
+                            unitPrice = "40",
+                            unitName = "قطعة"
                         )
                     ),
-                    paidAmount = "50",
+                    paidAmount = "180",
                     issuedAt = timestamp,
                     note = "سطر تجريبي مخصص لتوثيق شكل دفتر المبيعات"
                 )
