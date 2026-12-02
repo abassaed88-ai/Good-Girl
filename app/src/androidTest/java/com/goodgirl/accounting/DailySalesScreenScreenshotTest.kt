@@ -205,6 +205,9 @@ class DailySalesScreenScreenshotTest {
                     draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
                 }
             }
+            composeRule.onNodeWithText("مسودة غير مرحلة")
+                .performScrollTo()
+                .assertIsDisplayed()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
             assertFalse(
                 "The saved-draft view must differ from the uncommitted entry grid",
