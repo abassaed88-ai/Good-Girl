@@ -111,15 +111,11 @@ class DailySalesExpenseEditorUiTest {
                 .performScrollTo()
                 .performClick()
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithTag("daily-sales-expense-cell-$lineId")
-                    .fetchSemanticsNodes().isNotEmpty()
+                runCatching {
+                    composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
+                }.isSuccess
             }
-            // Reveal the entry workspace vertically before moving across its RTL columns.
-            composeRule.onNodeWithTag("daily-sales-entry-workspace")
-                .performScrollTo()
-                .assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { swipeRight() }
+            // Scroll the pending-row cell into view through its horizontal and vertical ancestors.
             composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
