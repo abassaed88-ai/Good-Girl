@@ -115,13 +115,35 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // The ledger opens with its trailing columns (including expenses) visible.
-            // Do not swipe horizontally here: that would move the expense cell out of view.
-            composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
-                .performScrollTo()
-                .assertIsDisplayed()
-                .assertIsEnabled()
-                .performClick()
+            // The ledger is wider than the phone viewport. Locate the expense cell
+            // by moving the horizontal viewport in both directions instead of assuming
+            // which RTL edge Compose initially exposes on every emulator density.
+            val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
+            var expenseCellVisible = runCatching {
+                expenseCell.performScrollTo().assertIsDisplayed()
+            }.isSuccess
+            repeat(4) {
+                if (!expenseCellVisible) {
+                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                        .performTouchInput { swipeLeft() }
+                    composeRule.waitForIdle()
+                    expenseCellVisible = runCatching {
+                        expenseCell.assertIsDisplayed()
+                    }.isSuccess
+                }
+            }
+            repeat(4) {
+                if (!expenseCellVisible) {
+                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                        .performTouchInput { swipeRight() }
+                    composeRule.waitForIdle()
+                    expenseCellVisible = runCatching {
+                        expenseCell.assertIsDisplayed()
+                    }.isSuccess
+                }
+            }
+            assertTrue("Expense cell must be reachable by horizontal scrolling", expenseCellVisible)
+            expenseCell.assertIsEnabled().performClick()
 
             composeRule.onNodeWithTag("daily-sales-expense-editor").assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-expense-description")
