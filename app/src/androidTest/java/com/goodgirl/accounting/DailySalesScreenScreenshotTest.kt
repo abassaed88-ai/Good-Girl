@@ -191,8 +191,8 @@ class DailySalesScreenScreenshotTest {
                     )
                 }
             composeRule.waitForIdle()
-            composeRule.onNodeWithText("المبيع").assertIsDisplayed()
-            composeRule.onNodeWithText("الأرباح").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-price-header").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-profit-header").assertIsDisplayed()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
             // A further full-width swipe is already at the end of the RTL grid.
