@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.goodgirl.accounting.data.DailySalesDraftRepository
 import com.goodgirl.accounting.data.InvoiceLineDraft
 import com.goodgirl.accounting.data.InvoiceRepository
 import com.goodgirl.accounting.data.local.AccountingDatabase
@@ -50,11 +51,15 @@ class DailySalesScreenScreenshotTest {
         val database = AccountingDatabase.getInstance(context)
         val suffix = UUID.randomUUID().toString().replace("-", "").take(12)
         val productId = "visual-ledger-$suffix"
+        val entryProductId = "visual-entry-$suffix"
+        val entryProductName = "مادة إدخال دفتر المبيعات"
         val invoiceNumber = "VISUAL-DAILY-$suffix"
         val timestamp = System.currentTimeMillis()
+        val draftRepository = DailySalesDraftRepository(database)
 
         try {
             runBlocking {
+                draftRepository.clearDraft()
                 database.productDao().insert(
                     ProductEntity(
                         id = productId,
@@ -73,6 +78,29 @@ class DailySalesScreenScreenshotTest {
                     ProductUnitEntity(
                         id = "visual-unit-$suffix",
                         productId = productId,
+                        unitName = "قطعة",
+                        baseFactor = "1",
+                        isBaseUnit = true
+                    )
+                )
+                database.productDao().insert(
+                    ProductEntity(
+                        id = entryProductId,
+                        sku = "ENTRY-$suffix",
+                        name = entryProductName,
+                        baseUnit = "قطعة",
+                        purchaseCost = "4",
+                        salePrice = "35",
+                        priceCurrencyCode = "SYP",
+                        stockQuantity = "10",
+                        createdAt = timestamp,
+                        updatedAt = timestamp
+                    )
+                )
+                database.productUnitDao().insert(
+                    ProductUnitEntity(
+                        id = "visual-entry-unit-$suffix",
+                        productId = entryProductId,
                         unitName = "قطعة",
                         baseFactor = "1",
                         isBaseUnit = true
@@ -129,18 +157,64 @@ class DailySalesScreenScreenshotTest {
                 screen.readBytes().contentEquals(ledger.readBytes())
             )
 
+            // Use the same real material-picker flow covered by the Daily Sales UI test.
+            // A separate fixture product keeps its label unique from the posted ledger row.
+            composeRule.onNodeWithTag("daily-sales-new-sale")
+                .performScrollTo()
+                .performClick()
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithText(entryProductName)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText(entryProductName)
+                .performScrollTo()
+                .performClick()
+            composeRule.waitUntil(15_000) {
+                runBlocking {
+                    draftRepository.loadSnapshot().header?.selectedProductId == entryProductId
+                }
+            }
             composeRule.onNodeWithTag("daily-sales-entry-workspace")
                 .performScrollTo()
                 .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-material-cell").assertIsDisplayed()
             val entry = saveScreenshot("daily-sales-entry.png")
+
+            // Capture the opposite side of the wide RTL entry grid as a separate view.
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performTouchInput { repeat(3) { swipeRight() } }
+            composeRule.waitForIdle()
+            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
             assertFalse(
-                "The entry workspace screenshot must differ from the ledger view",
+                "The two entry-grid views must show different horizontal columns",
+                entry.readBytes().contentEquals(entryDetails.readBytes())
+            )
+            assertFalse(
+                "The populated entry workspace screenshot must differ from the ledger view",
                 ledger.readBytes().contentEquals(entry.readBytes())
             )
-            assertTrue(screen.length() > 1_000L && ledger.length() > 1_000L && entry.length() > 1_000L)
+
+            // Verify that the selected row is saved as a pending draft, not only drawn on screen.
+            composeRule.onNodeWithTag("daily-sales-add-line")
+                .performScrollTo()
+                .performClick()
+            composeRule.waitUntil(15_000) {
+                runBlocking {
+                    draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
+                }
+            }
+            assertTrue(
+                screen.length() > 1_000L &&
+                    ledger.length() > 1_000L &&
+                    entry.length() > 1_000L &&
+                    entryDetails.length() > 1_000L
+            )
         } finally {
             runBlocking {
+                draftRepository.clearDraft()
                 cleanupDailySalesTestFixture(database, productId, invoiceNumber)
+                database.productUnitDao().deleteForProduct(entryProductId)
+                database.productDao().deleteById(entryProductId)
             }
         }
     }
