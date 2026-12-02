@@ -24,8 +24,9 @@ class PeriodClosingScreenUiTest {
             .performClick()
 
         composeRule.waitUntil(10_000) {
-            composeRule.onNodeWithText("إغلاق الفترة المحاسبية")
-                .fetchSemanticsNodes().isNotEmpty()
+            runCatching {
+                composeRule.onNodeWithText("إغلاق الفترة المحاسبية").assertIsDisplayed()
+            }.isSuccess
         }
         composeRule.onNodeWithText("إغلاق الفترة المحاسبية")
             .performScrollTo()
