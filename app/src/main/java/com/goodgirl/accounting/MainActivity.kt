@@ -7231,43 +7231,43 @@ private fun DailySalesScreen(
             color = MutedText,
             fontSize = 11.sp
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = CardSurface)
         ) {
-            SummaryCard(
-                "إجمالي المبيعات",
-                formatCurrencyTotals(salesTotals),
-                "لليوم المحدد",
-                BrandBlue,
-                Modifier.weight(1f)
-            )
-            SummaryCard(
-                "إجمالي الأرباح",
-                formatCurrencyTotals(profitTotals),
-                "بعد خصومات الفواتير",
-                SoftGreen,
-                Modifier.weight(1f)
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SummaryCard(
-                "إجمالي المصروفات",
-                formatCurrencyTotals(expenseTotals),
-                "لليوم المحدد",
-                SoftRed,
-                Modifier.weight(1f)
-            )
-            SummaryCard(
-                "عدد العمليات",
-                operationCount.toString(),
-                "عملية مسجلة",
-                BrandBlue,
-                Modifier.weight(1f)
-            )
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("إجمالي المبيعات", color = MutedText, fontSize = 10.sp)
+                        Text(formatCurrencyTotals(salesTotals), color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("إجمالي الأرباح", color = MutedText, fontSize = 10.sp)
+                        Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("إجمالي المصروفات", color = MutedText, fontSize = 10.sp)
+                        Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("عدد العمليات", color = MutedText, fontSize = 10.sp)
+                        Text(operationCount.toString() + " عملية", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+            }
         }
 
         Card(
@@ -7283,19 +7283,20 @@ private fun DailySalesScreen(
                     fontSize = 11.sp
                 )
                 Column(Modifier.fillMaxWidth().testTag("daily-sales-entry-table-scroll").horizontalScroll(rememberScrollState())) {
-                    Column(Modifier.width(960.dp)) {
+                    Column(Modifier.width(1040.dp)) {
                         Row(
-                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(vertical = 10.dp),
+                            Modifier.fillMaxWidth().background(Color(0xFF168F91)).padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("تسلسل", Modifier.width(52.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المادة", Modifier.width(190.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text("الكمية أو الوحدة", Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المبيع", Modifier.width(120.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("الأرباح", Modifier.width(100.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("مصروفات", Modifier.width(90.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("تسلسل", Modifier.width(52.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("المادة", Modifier.width(190.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("الكمية أو الوحدة", Modifier.width(110.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("المبيع", Modifier.width(120.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("الأرباح", Modifier.width(100.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("مصروفات", Modifier.width(90.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("إجراء", Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                         }
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(vertical = 8.dp),
@@ -7443,6 +7444,9 @@ private fun DailySalesScreen(
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
                                 )
                             }
+                            Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
+                                Text("إضافة السطر", color = BrandBlue, fontSize = 9.sp, textAlign = TextAlign.Center)
+                            }
                         }
                         androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         pendingDailySales.forEachIndexed { index, pending ->
@@ -7489,8 +7493,14 @@ private fun DailySalesScreen(
                                         maxLines = 3
                                     )
                                 }
-                                Column(Modifier.width(158.dp).padding(horizontal = 4.dp)) {
-                                    Text(pending.note.ifBlank { "—" }, color = MutedText, fontSize = 9.sp, maxLines = 2)
+                                Text(
+                                    pending.note.ifBlank { "—" },
+                                    modifier = Modifier.width(158.dp).padding(horizontal = 4.dp),
+                                    color = MutedText,
+                                    fontSize = 9.sp,
+                                    maxLines = 2
+                                )
+                                Column(Modifier.width(80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     TextButton(
                                         enabled = !isSaving && isDraftPersisted,
                                         onClick = { beginEditingDailySalesDraftLine(pending, index, pendingProduct?.purchaseCost) },
@@ -7509,7 +7519,7 @@ private fun DailySalesScreen(
                                             }
                                         },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                                    ) { Text("حذف السطر", fontSize = 10.sp, color = MaterialTheme.colorScheme.error) }
+                                    ) { Text("حذف", fontSize = 10.sp, color = MaterialTheme.colorScheme.error) }
                                 }
                             }
                             if (index < pendingDailySales.lastIndex) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
