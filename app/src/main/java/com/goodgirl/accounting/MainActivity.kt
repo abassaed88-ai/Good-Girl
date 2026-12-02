@@ -7291,8 +7291,8 @@ private fun DailySalesScreen(
                             Text("تسلسل", Modifier.width(52.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("المادة", Modifier.width(190.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             Text("الكمية أو الوحدة", Modifier.width(110.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المبيع", Modifier.width(120.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("الأرباح", Modifier.width(100.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("المبيع", Modifier.width(120.dp).testTag("daily-sales-entry-price-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("الأرباح", Modifier.width(100.dp).testTag("daily-sales-entry-profit-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
                             Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("مصروفات", Modifier.width(90.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
@@ -7445,7 +7445,7 @@ private fun DailySalesScreen(
                                 )
                             }
                             Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-                                Text("إضافة السطر", color = BrandBlue, fontSize = 9.sp, textAlign = TextAlign.Center)
+                                Text("—", color = MutedText, fontSize = 9.sp, textAlign = TextAlign.Center)
                             }
                         }
                         androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
