@@ -125,7 +125,7 @@ class DailySalesExpenseEditorUiTest {
             }.isSuccess
             repeat(5) {
                 if (!expenseCellVisible) {
-                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                    composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                         .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
                             scrollBy(720f, 0f)
                         }
@@ -135,7 +135,7 @@ class DailySalesExpenseEditorUiTest {
             }
             repeat(5) {
                 if (!expenseCellVisible) {
-                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                    composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                         .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
                             scrollBy(-720f, 0f)
                         }
