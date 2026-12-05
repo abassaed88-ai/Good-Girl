@@ -148,14 +148,15 @@ class DailySalesScreenScreenshotTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+            // Capture the actual initial screen before scrolling the vertical page.
+            // This keeps the exported "screen" image from starting halfway down the content.
+            val screen = saveScreenshot("daily-sales-screen.png")
             val summaryTags = listOf(
                 "daily-sales-summary-sales",
                 "daily-sales-summary-profit",
                 "daily-sales-summary-expenses",
                 "daily-sales-summary-count"
             )
-            // The summary strip sits below the ledger on a phone-sized viewport.
-            // Scroll the vertical page to it before asserting the four horizontal cells.
             composeRule.onNodeWithTag("daily-sales-summary-strip")
                 .performScrollTo()
                 .assertIsDisplayed()
@@ -167,8 +168,10 @@ class DailySalesScreenScreenshotTest {
                 "Daily sales totals must appear in one horizontal strip",
                 summaryCenters.maxOrNull()!! - summaryCenters.minOrNull()!! < 8f
             )
-            val screen = saveScreenshot("daily-sales-screen.png")
 
+            composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                .performScrollTo()
+                .assertIsDisplayed()
             val ledgerViewportWidth = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
                 .fetchSemanticsNode().boundsInRoot.width
             val screenRootWidth = composeRule.onRoot()
@@ -237,6 +240,52 @@ class DailySalesScreenScreenshotTest {
                 ledger.readBytes().contentEquals(entry.readBytes())
             )
 
+            // Continue across the RTL grid and prove that the remaining customer,
+            // expense, notes, and action columns are reachable on the phone viewport.
+            val entryViewport = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+            fun revealEntryHeader(tag: String): Boolean {
+                var visible = runCatching {
+                    composeRule.onNodeWithTag(tag).assertIsDisplayed()
+                }.isSuccess
+                repeat(5) {
+                    if (!visible) {
+                        entryViewport.performTouchInput {
+                            val start = Offset(center.x * 0.40f, center.y)
+                            val end = Offset(center.x * 1.50f, center.y)
+                            down(start)
+                            moveTo(end, delayMillis = 300L)
+                            up()
+                        }
+                        composeRule.waitForIdle()
+                        visible = runCatching {
+                            composeRule.onNodeWithTag(tag).assertIsDisplayed()
+                        }.isSuccess
+                    }
+                }
+                return visible
+            }
+            assertTrue(
+                "Customer column must be reachable by horizontal scrolling",
+                revealEntryHeader("daily-sales-entry-customer-header")
+            )
+            assertTrue(
+                "Expense column must be reachable by horizontal scrolling",
+                revealEntryHeader("daily-sales-entry-expense-header")
+            )
+            assertTrue(
+                "Notes column must be reachable by horizontal scrolling",
+                revealEntryHeader("daily-sales-entry-notes-header")
+            )
+            assertTrue(
+                "Action column must be reachable by horizontal scrolling",
+                revealEntryHeader("daily-sales-entry-action-header")
+            )
+            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
+            assertFalse(
+                "The final RTL entry-grid view must differ from the middle columns",
+                entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
+            )
+
             // Verify that the selected row is saved as a pending draft, not only drawn on screen.
             composeRule.onNodeWithTag("daily-sales-add-line")
                 .performScrollTo()
@@ -249,11 +298,6 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithText("مسودة غير مرحلة")
                 .performScrollTo()
                 .assertIsDisplayed()
-            val entryDetails = saveScreenshot("daily-sales-entry-details.png")
-            assertFalse(
-                "The saved-draft view must differ from the uncommitted entry grid",
-                entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
-            )
             assertTrue(
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&
