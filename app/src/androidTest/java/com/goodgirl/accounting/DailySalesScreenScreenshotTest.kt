@@ -233,7 +233,7 @@ class DailySalesScreenScreenshotTest {
                 .fetchSemanticsNode().boundsInRoot.center.y
             composeRule.onNodeWithTag("daily-sales-scroll-viewport")
                 .performTouchInput {
-                    swipeUp(
+                    swipe(
                         start = Offset(size.width / 2f, size.height * 0.75f),
                         end = Offset(size.width / 2f, size.height * 0.58f),
                         durationMillis = 400
