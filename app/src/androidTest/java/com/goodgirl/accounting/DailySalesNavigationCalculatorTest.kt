@@ -3,6 +3,7 @@ package com.goodgirl.accounting
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,9 +35,9 @@ class DailySalesNavigationCalculatorTest {
             composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
         }
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText("Good Girl").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("dashboard-brand").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard-brand").assertIsDisplayed()
     }
 
     @Test

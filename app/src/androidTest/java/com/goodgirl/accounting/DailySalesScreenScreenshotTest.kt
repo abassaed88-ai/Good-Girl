@@ -7,10 +7,12 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -118,9 +121,21 @@ class DailySalesScreenScreenshotTest {
                             quantity = "2",
                             unitPrice = "25",
                             unitName = "قطعة"
+                        ),
+                        InvoiceLineDraft(
+                            productId = productId,
+                            quantity = "3",
+                            unitPrice = "30",
+                            unitName = "قطعة"
+                        ),
+                        InvoiceLineDraft(
+                            productId = productId,
+                            quantity = "1",
+                            unitPrice = "40",
+                            unitName = "قطعة"
                         )
                     ),
-                    paidAmount = "50",
+                    paidAmount = "180",
                     issuedAt = timestamp,
                     note = "سطر تجريبي مخصص لتوثيق شكل دفتر المبيعات"
                 )
@@ -135,8 +150,30 @@ class DailySalesScreenScreenshotTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+            // Capture the actual initial screen before scrolling the vertical page.
+            // This keeps the exported "screen" image from starting halfway down the content.
             val screen = saveScreenshot("daily-sales-screen.png")
+            val summaryTags = listOf(
+                "daily-sales-summary-sales",
+                "daily-sales-summary-profit",
+                "daily-sales-summary-expenses",
+                "daily-sales-summary-count"
+            )
+            composeRule.onNodeWithTag("daily-sales-summary-strip")
+                .performScrollTo()
+                .assertIsDisplayed()
+            val summaryCenters = summaryTags.map { tag ->
+                composeRule.onNodeWithTag(tag).assertIsDisplayed()
+                composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center.y
+            }
+            assertTrue(
+                "Daily sales totals must appear in one horizontal strip",
+                summaryCenters.maxOrNull()!! - summaryCenters.minOrNull()!! < 8f
+            )
 
+            composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+                .performScrollTo()
+                .assertIsDisplayed()
             val ledgerViewportWidth = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
                 .fetchSemanticsNode().boundsInRoot.width
             val screenRootWidth = composeRule.onRoot()
@@ -180,26 +217,59 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-material-cell").assertIsDisplayed()
             val entry = saveScreenshot("daily-sales-entry.png")
 
-            // Capture the opposite side of the wide RTL entry grid as a separate view.
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { swipeRight() }
+            // The entry workspace is now composed of three stacked functional panels,
+            // not a horizontally scrolling input grid. Capture each panel directly.
+            composeRule.onNodeWithTag("daily-sales-entry-panel-material")
+                .performScrollTo()
+                .assertIsDisplayed()
+            // Scroll the tagged daily-sales content container, not the whole app root:
+            // the root also contains the fixed bottom navigation bar, which can absorb
+            // a gesture that starts near the bottom of the captured screen.
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithTag("daily-sales-draft-settled")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            val priceHeaderYBefore = composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .fetchSemanticsNode().boundsInRoot.center.y
+            composeRule.onNodeWithTag("daily-sales-scroll-viewport")
+                .performTouchInput {
+                    swipeUp(
+                        start = Offset(size.width / 2f, size.height * 0.75f),
+                        end = Offset(size.width / 2f, size.height * 0.58f),
+                        durationMillis = 400
+                    )
+                }
             composeRule.waitForIdle()
+            val priceHeaderYAfter = composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .fetchSemanticsNode().boundsInRoot.center.y
+            assertTrue(
+                "The middle capture must follow a real vertical viewport movement",
+                priceHeaderYBefore - priceHeaderYAfter > 40f
+            )
+            composeRule.onNodeWithTag("daily-sales-entry-panel-price").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-profit-header")
+                .performScrollTo()
+                .assertIsDisplayed()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { repeat(2) { swipeRight() } }
-            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-customer-header").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-expense-header").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-note").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-action-header").assertIsDisplayed()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
+
             assertFalse(
-                "The two entry-grid views must show different horizontal columns",
-                entry.readBytes().contentEquals(entryDetails.readBytes())
-            )
-            assertFalse(
-                "The middle entry-grid view must differ from the first view",
+                "The price/profit panel screenshot must differ from the material panel view",
                 entry.readBytes().contentEquals(entryMiddle.readBytes())
             )
             assertFalse(
-                "The details entry-grid view must differ from the middle view",
+                "The customer/details panel screenshot must differ from the price/profit panel view",
                 entryMiddle.readBytes().contentEquals(entryDetails.readBytes())
             )
             assertFalse(
@@ -216,6 +286,9 @@ class DailySalesScreenScreenshotTest {
                     draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
                 }
             }
+            composeRule.onNodeWithText("مسودة")
+                .performScrollTo()
+                .assertIsDisplayed()
             assertTrue(
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&
