@@ -1,5 +1,6 @@
 package com.goodgirl.accounting
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -114,24 +115,35 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // Match the real horizontal gesture already validated by the screenshot
-            // test. The ledger is RTL, so try both physical directions from its
-            // initial leading edge and verify the actual expense cell becomes visible.
-            val ledgerViewport = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
+            // Expense cells belong to the pending-entry grid, not the posted-sales
+            // ledger above it. Use the same proven RTL gesture as the screenshot test.
+            val entryViewport = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
             val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
             var expenseCellVisible = runCatching {
                 expenseCell.assertIsDisplayed()
             }.isSuccess
-            repeat(3) {
+            repeat(5) {
                 if (!expenseCellVisible) {
-                    ledgerViewport.performTouchInput { swipeRight() }
+                    entryViewport.performTouchInput {
+                        val start = Offset(center.x * 0.40f, center.y)
+                        val end = Offset(center.x * 1.50f, center.y)
+                        down(start)
+                        moveTo(end, delayMillis = 300L)
+                        up()
+                    }
                     composeRule.waitForIdle()
                     expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
                 }
             }
-            repeat(3) {
+            repeat(5) {
                 if (!expenseCellVisible) {
-                    ledgerViewport.performTouchInput { swipeLeft() }
+                    entryViewport.performTouchInput {
+                        val start = Offset(center.x * 0.60f, center.y)
+                        val end = Offset(-center.x * 0.50f, center.y)
+                        down(start)
+                        moveTo(end, delayMillis = 300L)
+                        up()
+                    }
                     composeRule.waitForIdle()
                     expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
                 }
