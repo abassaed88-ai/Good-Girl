@@ -7302,10 +7302,10 @@ private fun DailySalesScreen(
                             Text("الكمية أو الوحدة", Modifier.width(110.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text("المبيع", Modifier.width(120.dp).testTag("daily-sales-entry-price-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
                             Text("الأرباح", Modifier.width(100.dp).testTag("daily-sales-entry-profit-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("مصروفات", Modifier.width(90.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("إجراء", Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("العميل (دائن لأجل)", Modifier.width(140.dp).testTag("daily-sales-entry-customer-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("مصروفات", Modifier.width(90.dp).testTag("daily-sales-entry-expense-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp).testTag("daily-sales-entry-notes-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("إجراء", Modifier.width(80.dp).testTag("daily-sales-entry-action-header"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
                         }
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(vertical = 8.dp),
