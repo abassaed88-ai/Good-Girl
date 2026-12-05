@@ -115,9 +115,14 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // Expense cells belong to the pending-entry grid, not the posted-sales
-            // ledger above it. Use the same proven RTL gesture as the screenshot test.
+            // Bring the pending-entry workspace into the actual viewport first.
+            // The screenshot test does this before swiping; without it, gestures can
+            // land outside the horizontally scrollable viewport on tall screens.
+            composeRule.onNodeWithTag("daily-sales-entry-workspace")
+                .performScrollTo()
+                .assertIsDisplayed()
             val entryViewport = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .assertIsDisplayed()
             val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
             var expenseCellVisible = runCatching {
                 expenseCell.assertIsDisplayed()
