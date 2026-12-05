@@ -7,7 +7,6 @@ import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -233,9 +232,9 @@ class DailySalesScreenScreenshotTest {
                 .fetchSemanticsNode().boundsInRoot.center.y
             composeRule.onNodeWithTag("daily-sales-scroll-viewport")
                 .performTouchInput {
-                    swipe(
-                        start = Offset(size.width / 2f, size.height * 0.75f),
-                        end = Offset(size.width / 2f, size.height * 0.58f),
+                    swipeUp(
+                        startY = size.height * 0.75f,
+                        endY = size.height * 0.58f,
                         durationMillis = 400
                     )
                 }
