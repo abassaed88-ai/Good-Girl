@@ -224,8 +224,7 @@ class DailySalesScreenScreenshotTest {
             // The price/profit panel is already partly visible at the bottom of the
             // first capture. A deliberate vertical gesture is required to move the
             // actual phone viewport and produce a genuinely different middle view.
-            composeRule.onNodeWithTag("daily-sales-content-scroll")
-                .performTouchInput { swipeUp() }
+            composeRule.onRoot().performTouchInput { swipeUp() }
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("daily-sales-entry-panel-price")
                 .assertIsDisplayed()
