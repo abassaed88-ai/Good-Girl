@@ -6889,7 +6889,10 @@ private fun DailySalesScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)
+        modifier = Modifier.fillMaxSize().imePadding()
+            .testTag("daily-sales-scroll-viewport")
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
             .testTag(
                 if (!isSaving && isDraftPersisted && pendingDailySales.isEmpty() &&
                     editingDraftLineId == null && !showExpenseEditor && expenseEditingLineId == null

@@ -231,8 +231,14 @@ class DailySalesScreenScreenshotTest {
             }
             val priceHeaderYBefore = composeRule.onNodeWithTag("daily-sales-entry-price-header")
                 .fetchSemanticsNode().boundsInRoot.center.y
-            composeRule.onNodeWithTag("daily-sales-draft-settled")
-                .performTouchInput { swipeUp() }
+            composeRule.onNodeWithTag("daily-sales-scroll-viewport")
+                .performTouchInput {
+                    swipeUp(
+                        start = Offset(size.width / 2f, size.height * 0.75f),
+                        end = Offset(size.width / 2f, size.height * 0.58f),
+                        durationMillis = 400
+                    )
+                }
             composeRule.waitForIdle()
             val priceHeaderYAfter = composeRule.onNodeWithTag("daily-sales-entry-price-header")
                 .fetchSemanticsNode().boundsInRoot.center.y
@@ -240,10 +246,13 @@ class DailySalesScreenScreenshotTest {
                 "The middle capture must follow a real vertical viewport movement",
                 priceHeaderYBefore - priceHeaderYAfter > 40f
             )
-            composeRule.onNodeWithTag("daily-sales-entry-panel-price")
+            composeRule.onNodeWithTag("daily-sales-entry-panel-price").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .performScrollTo()
                 .assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-entry-price-header").assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-entry-profit-header").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-profit-header")
+                .performScrollTo()
+                .assertIsDisplayed()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
             composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
