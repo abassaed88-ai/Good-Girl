@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -220,8 +221,13 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-entry-panel-material")
                 .performScrollTo()
                 .assertIsDisplayed()
+            // The price/profit panel is already partly visible at the bottom of the
+            // first capture. A deliberate vertical gesture is required to move the
+            // actual phone viewport and produce a genuinely different middle view.
+            composeRule.onNodeWithTag("daily-sales-content-scroll")
+                .performTouchInput { swipeUp() }
+            composeRule.waitForIdle()
             composeRule.onNodeWithTag("daily-sales-entry-panel-price")
-                .performScrollTo()
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-price-header").assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-profit-header").assertIsDisplayed()
