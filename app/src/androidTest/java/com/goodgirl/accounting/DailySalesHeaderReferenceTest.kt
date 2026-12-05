@@ -35,6 +35,7 @@ class DailySalesHeaderReferenceTest {
         }
 
         composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-brand").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-header-title").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-back").assertIsDisplayed()
         composeRule.onNodeWithTag("daily-sales-home").assertIsDisplayed()
@@ -108,10 +109,10 @@ class DailySalesHeaderReferenceTest {
             composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
         }
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText("Good Girl")
+            composeRule.onAllNodesWithTag("dashboard-brand")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard-brand").assertIsDisplayed()
     }
     @Test
     fun emptyDailySalesResultsKeepTheApprovedTableHeaderVisible() {

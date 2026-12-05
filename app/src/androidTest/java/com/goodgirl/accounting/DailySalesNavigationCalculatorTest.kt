@@ -34,9 +34,9 @@ class DailySalesNavigationCalculatorTest {
             composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
         }
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText("Good Girl").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("dashboard-brand").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Good Girl").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard-brand").assertIsDisplayed()
     }
 
     @Test

@@ -968,7 +968,7 @@ private fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Good Girl", color = BrandOnPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("Good Girl", modifier = Modifier.testTag("dashboard-brand"), color = BrandOnPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     Text("نظام إدارة ومحاسبة متكامل", color = BrandOnPrimary, fontSize = 14.sp)
                 }
                 Box {
@@ -6930,20 +6930,34 @@ private fun DailySalesScreen(
             androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.testTag("daily-sales-home")) {
                 Icon(Icons.Filled.Home, contentDescription = "الرئيسية", tint = Color.White)
             }
-            Row(
+            Column(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                 Text(
-                    "المبيعات اليومية",
-                    modifier = Modifier.testTag("daily-sales-header-title").padding(start = 5.dp),
-                    fontWeight = FontWeight.Bold,
+                    "Good Girl",
+                    modifier = Modifier.testTag("daily-sales-brand"),
                     color = Color.White,
-                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 10.sp,
+                    letterSpacing = 0.5.sp,
                     maxLines = 1
                 )
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.ShoppingCart, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Text(
+                        "المبيعات اليومية",
+                        modifier = Modifier.testTag("daily-sales-header-title").padding(start = 5.dp),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        maxLines = 1
+                    )
+                }
             }
             TextButton(
                 modifier = Modifier.width(78.dp).testTag("daily-sales-selected-date"),
@@ -7302,7 +7316,8 @@ private fun DailySalesScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-material"),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("1. المادة والكمية", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -7358,7 +7373,8 @@ private fun DailySalesScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-price"),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("2. السعر والحساب", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -7404,7 +7420,8 @@ private fun DailySalesScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-customer"),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("3. العميل والتفاصيل", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -7454,7 +7471,7 @@ private fun DailySalesScreen(
                             }
                             Text("المصروفات", modifier = Modifier.testTag("daily-sales-entry-expense-header"), color = MutedText, fontSize = 10.sp)
                             Text(
-                                if (selectedProduct == null) "اختر مادة أولاً" else "يمكن إضافة مصروفات مستقلة للسطر بعد حفظه.",
+                                if (selectedProduct == null) "اختر مادة أولاً" else "بعد إضافة السطر للمسودة، افتح «إضافة مصروف» لإدخال مصروفاته وتثبيتها قبل الترحيل.",
                                 modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-expense-hint"),
                                 color = MutedText,
                                 fontSize = 11.sp
