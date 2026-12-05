@@ -10,8 +10,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -116,29 +114,24 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // The ledger is wider than the phone viewport. Use the scroll semantics
-            // exposed by the actual horizontalScroll modifier rather than synthetic
-            // touch swipes whose direction varies with RTL and emulator density.
+            // Match the real horizontal gesture already validated by the screenshot
+            // test. The ledger is RTL, so try both physical directions from its
+            // initial leading edge and verify the actual expense cell becomes visible.
+            val ledgerViewport = composeRule.onNodeWithTag("daily-sales-ledger-scroll")
             val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
             var expenseCellVisible = runCatching {
                 expenseCell.assertIsDisplayed()
             }.isSuccess
-            repeat(5) {
+            repeat(3) {
                 if (!expenseCellVisible) {
-                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
-                        .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
-                            scrollBy(720f, 0f)
-                        }
+                    ledgerViewport.performTouchInput { swipeRight() }
                     composeRule.waitForIdle()
                     expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
                 }
             }
-            repeat(5) {
+            repeat(3) {
                 if (!expenseCellVisible) {
-                    composeRule.onNodeWithTag("daily-sales-ledger-scroll")
-                        .performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
-                            scrollBy(-720f, 0f)
-                        }
+                    ledgerViewport.performTouchInput { swipeLeft() }
                     composeRule.waitForIdle()
                     expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
                 }
