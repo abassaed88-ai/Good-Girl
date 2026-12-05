@@ -221,11 +221,24 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-entry-panel-material")
                 .performScrollTo()
                 .assertIsDisplayed()
-            // The price/profit panel is already partly visible at the bottom of the
-            // first capture. A deliberate vertical gesture is required to move the
-            // actual phone viewport and produce a genuinely different middle view.
-            composeRule.onRoot().performTouchInput { swipeUp() }
+            // Scroll the tagged daily-sales content container, not the whole app root:
+            // the root also contains the fixed bottom navigation bar, which can absorb
+            // a gesture that starts near the bottom of the captured screen.
+            composeRule.waitUntil(15_000) {
+                composeRule.onAllNodesWithTag("daily-sales-draft-settled")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            val priceHeaderYBefore = composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .fetchSemanticsNode().boundsInRoot.center.y
+            composeRule.onNodeWithTag("daily-sales-draft-settled")
+                .performTouchInput { swipeUp() }
             composeRule.waitForIdle()
+            val priceHeaderYAfter = composeRule.onNodeWithTag("daily-sales-entry-price-header")
+                .fetchSemanticsNode().boundsInRoot.center.y
+            assertTrue(
+                "The middle capture must follow a real vertical viewport movement",
+                priceHeaderYBefore - priceHeaderYAfter > 40f
+            )
             composeRule.onNodeWithTag("daily-sales-entry-panel-price")
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-price-header").assertIsDisplayed()
