@@ -115,45 +115,11 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // Bring the pending-entry workspace into the actual viewport first.
-            // The screenshot test does this before swiping; without it, gestures can
-            // land outside the horizontally scrollable viewport on tall screens.
-            composeRule.onNodeWithTag("daily-sales-entry-workspace")
+            // The expense action now lives inside each pending-sale card; scroll the
+            // actual control into the vertical viewport instead of swiping a removed grid.
+            val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
-            val entryViewport = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .assertIsDisplayed()
-            val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
-            var expenseCellVisible = runCatching {
-                expenseCell.assertIsDisplayed()
-            }.isSuccess
-            repeat(5) {
-                if (!expenseCellVisible) {
-                    entryViewport.performTouchInput {
-                        val start = Offset(center.x * 0.40f, center.y)
-                        val end = Offset(center.x * 1.50f, center.y)
-                        down(start)
-                        moveTo(end, delayMillis = 300L)
-                        up()
-                    }
-                    composeRule.waitForIdle()
-                    expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
-                }
-            }
-            repeat(5) {
-                if (!expenseCellVisible) {
-                    entryViewport.performTouchInput {
-                        val start = Offset(center.x * 0.60f, center.y)
-                        val end = Offset(-center.x * 0.50f, center.y)
-                        down(start)
-                        moveTo(end, delayMillis = 300L)
-                        up()
-                    }
-                    composeRule.waitForIdle()
-                    expenseCellVisible = runCatching { expenseCell.assertIsDisplayed() }.isSuccess
-                }
-            }
-            assertTrue("Expense cell must be reachable by horizontal scrolling", expenseCellVisible)
             expenseCell.assertIsEnabled().performClick()
 
             composeRule.onNodeWithTag("daily-sales-expense-editor").assertIsDisplayed()
