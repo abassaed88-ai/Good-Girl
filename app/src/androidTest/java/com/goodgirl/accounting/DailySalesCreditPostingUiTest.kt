@@ -109,20 +109,7 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithText(productName).performClick()
             composeRule.waitForIdle()
 
-            // Customer selection should default this sale to credit without manual amount entry.
-
-            // The customer column is farther along the wide RTL entry row.
-            val entryTableScrollRange = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange]
-            assertTrue(
-                "The entry table must expose a non-zero horizontal scroll range",
-                entryTableScrollRange.maxValue() > 0f
-            )
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performScrollTo()
-                .performTouchInput {
-                    repeat(3) { swipeRight() }
-                }
+            // Customer selection is in the third functional entry panel.
             composeRule.onNodeWithTag("daily-sales-customer-picker")
                 .performScrollTo()
                 .assertIsDisplayed()

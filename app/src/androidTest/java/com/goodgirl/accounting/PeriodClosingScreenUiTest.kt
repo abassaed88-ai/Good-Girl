@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +39,8 @@ class PeriodClosingScreenUiTest {
                 composeRule.onNodeWithTag("period-close-review").assertIsEnabled()
             }.isSuccess
         }
+        composeRule.onNodeWithTag("period-close-scroll-container")
+            .performTouchInput { repeat(4) { swipeUp() } }
         composeRule.onNodeWithTag("period-close-review")
             .assertIsDisplayed()
             .assertIsEnabled()
