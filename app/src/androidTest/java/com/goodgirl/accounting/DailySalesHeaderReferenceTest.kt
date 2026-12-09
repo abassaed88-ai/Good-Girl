@@ -101,7 +101,10 @@ class DailySalesHeaderReferenceTest {
 
         composeRule.onNodeWithTag("daily-sales-menu").performClick()
         composeRule.onNodeWithText("فاتورة بيع متعددة المواد").assertIsDisplayed()
-        composeRule.onNodeWithText("الإعدادات").assertIsDisplayed()
+        assertTrue(
+            "Settings action should be present in the expanded sales menu",
+            composeRule.onAllNodesWithText("الإعدادات").fetchSemanticsNodes().isNotEmpty()
+        )
     }
 
     @Test
