@@ -21,6 +21,11 @@ class DailySalesNavigationCalculatorTest {
         composeRule.onNodeWithText("المبيعات اليومية")
             .performScrollTo()
             .performClick()
+        composeRule.waitUntil(10_000) {
+            composeRule.activity.resources.configuration.orientation ==
+                android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("daily-sales-header").assertIsDisplayed()
     }
 
@@ -28,7 +33,7 @@ class DailySalesNavigationCalculatorTest {
     fun bottomNavigationIsVisibleAndBackReturnsToDashboard() {
         openDailySales()
         composeRule.onNodeWithTag("app-bottom-navigation").assertIsDisplayed()
-        composeRule.onNodeWithText("رجوع").performClick()
+        composeRule.onNodeWithTag("daily-sales-back").performClick()
         val leaveWithoutSaving = composeRule.onAllNodesWithText("مغادرة دون حفظ")
         if (leaveWithoutSaving.fetchSemanticsNodes().isNotEmpty()) {
             composeRule.onNodeWithText("مغادرة دون حفظ").performClick()
