@@ -160,14 +160,14 @@ class DailySalesScreenScreenshotTest {
 
             // Use the same real material-picker flow covered by the Daily Sales UI test.
             // A separate fixture product keeps its label unique from the posted ledger row.
-            composeRule.onNodeWithTag("daily-sales-new-sale")
-                .performScrollTo()
-                .performClick()
+            val panelSearch = composeRule.onNodeWithTag("daily-sales-panel-product-search")
+            panelSearch.performScrollTo().performClick()
+            panelSearch.performTextInput(entryProductName)
             composeRule.waitUntil(15_000) {
-                composeRule.onAllNodesWithText(entryProductName)
+                composeRule.onAllNodesWithTag("daily-sales-panel-product-result-$entryProductId")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText(entryProductName)
+            composeRule.onNodeWithTag("daily-sales-panel-product-result-$entryProductId")
                 .performScrollTo()
                 .performClick()
             composeRule.waitUntil(15_000) {
