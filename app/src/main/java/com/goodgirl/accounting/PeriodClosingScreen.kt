@@ -1,5 +1,7 @@
 package com.goodgirl.accounting
 
+import android.util.Log
+
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -304,7 +306,11 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
         }
 
         message?.let {
-            Text(it, color = if (messageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+            Text(
+                it,
+                modifier = Modifier.testTag("period-close-message"),
+                color = if (messageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            )
         }
 
         Button(
@@ -345,8 +351,9 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
                             }.onSuccess {
                                 message = "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
                                 messageIsError = false
-                            }.onFailure {
-                                message = it.message ?: "تعذر إغلاق الفترة"
+                            }.onFailure { error ->
+                                Log.e("GoodGirlPeriodClose", "Failed to close the selected accounting period", error)
+                                message = error.message ?: "تعذر إغلاق الفترة"
                                 messageIsError = true
                             }
                             saving = false
