@@ -178,11 +178,20 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-entry-workspace")
                 .performScrollTo()
                 .assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-material-cell").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-reference-input-panels")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-reference-item-panel").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-reference-quantity-panel").assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-reference-price-panel").assertIsDisplayed()
             val entry = saveScreenshot("daily-sales-entry.png")
 
-            // Capture the opposite side of the wide RTL entry grid as a separate view.
+            // Capture the table after the panels, then inspect two distinct horizontal positions.
+            composeRule.onNodeWithTag("daily-sales-material-cell")
+                .performScrollTo()
+                .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performScrollTo()
                 .performTouchInput { swipeRight() }
             composeRule.waitForIdle()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
