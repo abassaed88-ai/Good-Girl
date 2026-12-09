@@ -53,18 +53,19 @@ class DailySalesArabicTextInputTest {
                 .performScrollTo()
                 .performClick()
 
-            composeRule.onNodeWithTag("daily-sales-new-sale")
-                .performScrollTo()
-                .performClick()
+            val panelSearch = composeRule.onNodeWithTag("daily-sales-panel-product-search")
+            panelSearch.performScrollTo().performClick()
+            panelSearch.performTextInput("مادة اختبار الإدخال العربي")
             composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithTag("daily-sales-product-search")
+                composeRule.onAllNodesWithTag("daily-sales-panel-product-result-$productId")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            assertArabicCharactersAppearOneByOne("daily-sales-product-search", "عطر ورد")
-            composeRule.onNodeWithTag("daily-sales-product-search").performTextClearance()
-
-            composeRule.onNodeWithText("مادة اختبار الإدخال العربي")
+            composeRule.onNodeWithTag("daily-sales-panel-product-result-$productId")
+                .performScrollTo()
                 .performClick()
+
+            assertArabicCharactersAppearOneByOne("daily-sales-panel-product-search", "عطر ورد")
+            composeRule.onNodeWithTag("daily-sales-panel-product-search").performTextClearance()
 
             val quantityField = composeRule.onNodeWithTag("daily-sales-quantity")
             quantityField.performScrollTo().performClick()
