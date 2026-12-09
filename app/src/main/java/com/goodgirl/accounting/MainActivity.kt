@@ -7380,7 +7380,7 @@ private fun DailySalesScreen(
                                 filteredProducts.take(3).forEach { product ->
                                     TextButton(
                                         onClick = { selectDailySalesProduct(product) },
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 25.dp),
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 25.dp).testTag("daily-sales-panel-product-result-${product.id}"),
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                                     ) {
                                         Row(
