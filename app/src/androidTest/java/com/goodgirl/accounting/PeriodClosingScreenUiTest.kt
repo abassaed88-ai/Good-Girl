@@ -1,6 +1,5 @@
 package com.goodgirl.accounting
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -64,7 +63,7 @@ class PeriodClosingScreenUiTest {
             runCatching {
                 composeRule.onNodeWithText(
                     "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
-                ).assertExists()
+                ).assertIsDisplayed()
             }.isSuccess
         }
         composeRule.onNodeWithText(
@@ -73,7 +72,7 @@ class PeriodClosingScreenUiTest {
 
         composeRule.waitUntil(10_000) {
             runCatching {
-                composeRule.onNodeWithText("قيد الإقفال:", substring = true).assertExists()
+                composeRule.onNodeWithText("قيد الإقفال:", substring = true).assertIsDisplayed()
             }.isSuccess
         }
         composeRule.onNodeWithText("قيد الإقفال:", substring = true)
