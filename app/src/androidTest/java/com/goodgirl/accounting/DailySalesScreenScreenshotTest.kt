@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -187,7 +188,11 @@ class DailySalesScreenScreenshotTest {
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performTouchInput { repeat(2) { swipeRight() } }
+                .performTouchInput {
+                    // The first full swipe already reaches the far edge. Move back by
+                    // a bounded distance so this capture shows an intermediate column range.
+                    swipeLeft(startX = size.width * 0.85f, endX = size.width * 0.55f)
+                }
             composeRule.waitForIdle()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
             assertFalse(
