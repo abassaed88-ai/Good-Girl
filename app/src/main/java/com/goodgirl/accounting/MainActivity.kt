@@ -7231,44 +7231,6 @@ private fun DailySalesScreen(
             color = MutedText,
             fontSize = 11.sp
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SummaryCard(
-                "إجمالي المبيعات",
-                formatCurrencyTotals(salesTotals),
-                "لليوم المحدد",
-                BrandBlue,
-                Modifier.weight(1f)
-            )
-            SummaryCard(
-                "إجمالي الأرباح",
-                formatCurrencyTotals(profitTotals),
-                "بعد خصومات الفواتير",
-                SoftGreen,
-                Modifier.weight(1f)
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SummaryCard(
-                "إجمالي المصروفات",
-                formatCurrencyTotals(expenseTotals),
-                "لليوم المحدد",
-                SoftRed,
-                Modifier.weight(1f)
-            )
-            SummaryCard(
-                "عدد العمليات",
-                operationCount.toString(),
-                "عملية مسجلة",
-                BrandBlue,
-                Modifier.weight(1f)
-            )
-        }
 
         Card(
             modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-workspace"),
@@ -7595,6 +7557,37 @@ private fun DailySalesScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("إلغاء جميع السطور غير المرحلة") }
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("المبيعات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(salesTotals), color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("الأرباح", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("المصروفات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("عدد العمليات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(operationCount.toString(), color = BrandBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
             }
         }
