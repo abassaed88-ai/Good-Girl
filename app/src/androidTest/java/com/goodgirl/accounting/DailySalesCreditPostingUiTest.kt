@@ -101,12 +101,16 @@ class DailySalesCreditPostingUiTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
 
-            composeRule.onNodeWithTag("daily-sales-new-sale").performClick()
+            val panelSearch = composeRule.onNodeWithTag("daily-sales-panel-product-search")
+            panelSearch.performScrollTo().performClick()
+            panelSearch.performTextInput(productName)
             composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithTag("daily-sales-product-search")
+                composeRule.onAllNodesWithTag("daily-sales-panel-product-result-$productId")
                     .fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText(productName).performClick()
+            composeRule.onNodeWithTag("daily-sales-panel-product-result-$productId")
+                .performScrollTo()
+                .performClick()
             composeRule.waitForIdle()
 
             // Customer selection should default this sale to credit without manual amount entry.
