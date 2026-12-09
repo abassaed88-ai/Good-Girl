@@ -64,6 +64,7 @@ class DailySalesArabicTextInputTest {
                 .performScrollTo()
                 .performClick()
 
+            composeRule.onNodeWithTag("daily-sales-panel-product-search").performTextClearance()
             assertArabicCharactersAppearOneByOne("daily-sales-panel-product-search", "عطر ورد")
             composeRule.onNodeWithTag("daily-sales-panel-product-search").performTextClearance()
 
