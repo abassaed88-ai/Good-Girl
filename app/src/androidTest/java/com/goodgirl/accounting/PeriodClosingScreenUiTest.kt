@@ -1,5 +1,6 @@
 package com.goodgirl.accounting
 
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -17,8 +18,7 @@ class PeriodClosingScreenUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    @Test
-    fun zeroResultPeriodCanBeReviewedAndConfirmationCanBeCancelledSafely() {
+    private fun openZeroResultPeriodReview() {
         composeRule.onNodeWithText("المحاسبة العامة")
             .performScrollTo()
             .performClick()
@@ -44,7 +44,40 @@ class PeriodClosingScreenUiTest {
             .performClick()
 
         composeRule.onNodeWithText("تأكيد إغلاق الفترة").assertIsDisplayed()
+    }
+
+    @Test
+    fun zeroResultPeriodCanBeReviewedAndConfirmationCanBeCancelledSafely() {
+        openZeroResultPeriodReview()
+
         composeRule.onNodeWithText("إلغاء").performClick()
         composeRule.onNodeWithTag("period-close-review").assertIsEnabled()
+    }
+
+    @Test
+    fun confirmingZeroResultPeriodCreatesAndDisplaysAnActiveClosure() {
+        openZeroResultPeriodReview()
+
+        composeRule.onNodeWithTag("period-close-confirm").performClick()
+
+        composeRule.waitUntil(15_000) {
+            runCatching {
+                composeRule.onNodeWithText(
+                    "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
+                ).assertExists()
+            }.isSuccess
+        }
+        composeRule.onNodeWithText(
+            "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
+        ).assertIsDisplayed()
+
+        composeRule.waitUntil(10_000) {
+            runCatching {
+                composeRule.onNodeWithText("قيد الإقفال:", substring = true).assertExists()
+            }.isSuccess
+        }
+        composeRule.onNodeWithText("قيد الإقفال:", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }
