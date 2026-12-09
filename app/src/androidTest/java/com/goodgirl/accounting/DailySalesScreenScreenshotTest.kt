@@ -187,11 +187,17 @@ class DailySalesScreenScreenshotTest {
             composeRule.waitForIdle()
             val entryMiddle = saveScreenshot("daily-sales-entry-middle.png")
 
+            val entryTableViewportWidth = composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .fetchSemanticsNode().boundsInRoot.width
+            assertTrue("The entry table viewport must have a measurable width", entryTableViewportWidth > 0f)
             composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
                 .performTouchInput {
-                    // The first full swipe already reaches the far edge. Move back by
-                    // a bounded distance so this capture shows an intermediate column range.
-                    swipeLeft(startX = size.width * 0.85f, endX = size.width * 0.55f)
+                    // Use the measured viewport width rather than an unavailable gesture-scope size.
+                    // This bounded drag returns only partway across the wide RTL entry grid.
+                    swipeLeft(
+                        startX = entryTableViewportWidth * 0.85f,
+                        endX = entryTableViewportWidth * 0.55f
+                    )
                 }
             composeRule.waitForIdle()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
