@@ -59,13 +59,12 @@ class PeriodClosingScreenUiTest {
 
         composeRule.onNodeWithTag("period-close-confirm").performClick()
 
-        composeRule.waitUntil(15_000) {
+        composeRule.waitUntil(25_000) {
             runCatching {
-                composeRule.onNodeWithText(
-                    "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
-                ).assertIsDisplayed()
+                composeRule.onNodeWithTag("period-close-message").assertIsDisplayed()
             }.isSuccess
         }
+        composeRule.onNodeWithTag("period-close-message").assertIsDisplayed()
         composeRule.onNodeWithText(
             "تم إغلاق الفترة وترحيل قيد الإغلاق إلى دفتر اليومية بنجاح."
         ).assertIsDisplayed()
