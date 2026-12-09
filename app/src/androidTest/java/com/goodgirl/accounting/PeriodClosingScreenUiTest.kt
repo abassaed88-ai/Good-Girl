@@ -67,7 +67,7 @@ class PeriodClosingScreenUiTest {
         val existingEntryIds = runBlocking {
             database.journalEntryDao().getAll().map { it.id }.toSet()
         }
-        var createdClosureId: String? = null
+        var createdClosure: com.goodgirl.accounting.data.ActivePeriodClosure? = null
 
         try {
             openZeroResultPeriodReview()
@@ -81,11 +81,11 @@ class PeriodClosingScreenUiTest {
                         .any { it.closingEntry.id !in existingEntryIds }
                 }
             }
-            val createdClosure = runBlocking {
+            val foundClosure = runBlocking {
                 PeriodClosingRepository.activeClosures(database.journalEntryDao().getAll())
                     .first { it.closingEntry.id !in existingEntryIds }
             }
-            createdClosureId = createdClosure.closingEntry.id
+            createdClosure = foundClosure
 
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithTag("period-close-message")
@@ -104,12 +104,15 @@ class PeriodClosingScreenUiTest {
         } finally {
             // Keep the emulator database clean without deleting the immutable close:
             // reopen through the supported, auditable reversal path.
-            createdClosureId?.let { closingId ->
+            createdClosure?.let { closure ->
                 runBlocking {
+                    require(closure.periodEndInclusive < Long.MAX_VALUE) {
+                        "تعذر تنظيف اختبار الإغلاق: نهاية الفترة خارج النطاق المدعوم"
+                    }
                     repository.reopenPeriod(
-                        closingEntryId = closingId,
+                        closingEntryId = closure.closingEntry.id,
                         reversalJournalNumber = "TEST-REOPEN-${UUID.randomUUID().toString().take(12)}",
-                        occurredAt = System.currentTimeMillis(),
+                        occurredAt = maxOf(System.currentTimeMillis(), closure.periodEndInclusive + 1L),
                         reason = "تنظيف بيانات اختبار واجهة إغلاق الفترة"
                     )
                 }

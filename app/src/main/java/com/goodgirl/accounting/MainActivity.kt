@@ -2,6 +2,7 @@ package com.goodgirl.accounting
 
 import android.content.ClipData
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -298,6 +300,19 @@ private fun GoodGirlApp() {
         }
     }
     var activePage by remember { mutableStateOf("dashboard") }
+
+    LaunchedEffect(activePage) {
+        val targetOrientation = if (activePage == "daily_sales" || activePage == "pos") {
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        (context as? MainActivity)?.let { activity ->
+            if (activity.requestedOrientation != targetOrientation) {
+                activity.requestedOrientation = targetOrientation
+            }
+        }
+    }
     var showCalculator by remember { mutableStateOf(false) }
     var statementPartyId by remember { mutableStateOf<String?>(null) }
     var statementReturnPage by remember { mutableStateOf("parties") }
@@ -598,43 +613,82 @@ private fun GoodGirlApp() {
                 contentColor = Ink,
                 tonalElevation = 6.dp
             ) {
-                NavigationBarItem(
-                    selected = activePage == "dashboard",
-                    onClick = { requestNavigation("dashboard") },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "الرئيسية") },
-                    label = { Text("الرئيسية", fontSize = 10.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedBottomSection == "daily_sales",
-                    onClick = { requestNavigation("daily_sales") },
-                    icon = { Icon(Icons.Filled.ShoppingCart, contentDescription = "المبيعات") },
-                    label = { Text("المبيعات", fontSize = 10.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedBottomSection == "products",
-                    onClick = { requestNavigation("products") },
-                    icon = { Icon(Icons.Filled.Inventory, contentDescription = "المخزون") },
-                    label = { Text("المخزون", fontSize = 10.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedBottomSection == "accounts",
-                    onClick = { requestNavigation("accounts") },
-                    icon = { Icon(Icons.Filled.AccountBalance, contentDescription = "الحسابات") },
-                    label = { Text("الحسابات", fontSize = 10.sp) }
-                )
-                NavigationBarItem(
-                    selected = selectedBottomSection == "reports",
-                    onClick = { requestNavigation("reports") },
-                    icon = { Icon(Icons.Filled.TrendingUp, contentDescription = "التقارير") },
-                    label = { Text("التقارير", fontSize = 10.sp) }
-                )
-                NavigationBarItem(
-                    selected = false,
-                    enabled = activePage != "dashboard",
-                    onClick = { requestNavigation(backTargetPage) },
-                    icon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع") },
-                    label = { Text("رجوع", fontSize = 10.sp) }
-                )
+                if (activePage == "daily_sales" || activePage == "pos") {
+                    NavigationBarItem(
+                        selected = true,
+                        onClick = { requestNavigation("daily_sales") },
+                        icon = { Icon(Icons.Filled.ShoppingCart, contentDescription = "المبيعات اليومية") },
+                        label = { Text("المبيعات اليومية", fontSize = 9.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "products",
+                        onClick = { requestNavigation("products") },
+                        icon = { Icon(Icons.Filled.Inventory, contentDescription = "المخزون") },
+                        label = { Text("المخزون", fontSize = 9.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = activePage == "purchases",
+                        onClick = { requestNavigation("purchases") },
+                        icon = { Icon(Icons.Filled.BusinessCenter, contentDescription = "المشتريات") },
+                        label = { Text("المشتريات", fontSize = 9.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "accounts",
+                        onClick = { requestNavigation("accounts") },
+                        icon = { Icon(Icons.Filled.AccountBalance, contentDescription = "الحسابات") },
+                        label = { Text("الحسابات", fontSize = 9.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "reports",
+                        onClick = { requestNavigation("reports") },
+                        icon = { Icon(Icons.Filled.TrendingUp, contentDescription = "التقارير") },
+                        label = { Text("التقارير", fontSize = 9.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = activePage == "settings",
+                        onClick = { requestNavigation("settings") },
+                        icon = { Icon(Icons.Filled.Settings, contentDescription = "الإعدادات") },
+                        label = { Text("الإعدادات", fontSize = 9.sp) }
+                    )
+                } else {
+                    NavigationBarItem(
+                        selected = activePage == "dashboard",
+                        onClick = { requestNavigation("dashboard") },
+                        icon = { Icon(Icons.Filled.Home, contentDescription = "الرئيسية") },
+                        label = { Text("الرئيسية", fontSize = 10.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "daily_sales",
+                        onClick = { requestNavigation("daily_sales") },
+                        icon = { Icon(Icons.Filled.ShoppingCart, contentDescription = "المبيعات") },
+                        label = { Text("المبيعات", fontSize = 10.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "products",
+                        onClick = { requestNavigation("products") },
+                        icon = { Icon(Icons.Filled.Inventory, contentDescription = "المخزون") },
+                        label = { Text("المخزون", fontSize = 10.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "accounts",
+                        onClick = { requestNavigation("accounts") },
+                        icon = { Icon(Icons.Filled.AccountBalance, contentDescription = "الحسابات") },
+                        label = { Text("الحسابات", fontSize = 10.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedBottomSection == "reports",
+                        onClick = { requestNavigation("reports") },
+                        icon = { Icon(Icons.Filled.TrendingUp, contentDescription = "التقارير") },
+                        label = { Text("التقارير", fontSize = 10.sp) }
+                    )
+                    NavigationBarItem(
+                        selected = false,
+                        enabled = activePage != "dashboard",
+                        onClick = { requestNavigation(backTargetPage) },
+                        icon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع") },
+                        label = { Text("رجوع", fontSize = 10.sp) }
+                    )
+                }
             }
             FloatingActionButton(
                 onClick = { showCalculator = true },
@@ -6931,6 +6985,14 @@ private fun DailySalesScreen(
                 Icon(Icons.Filled.Home, contentDescription = "الرئيسية", tint = Color.White)
             }
             Row(
+                modifier = Modifier.padding(horizontal = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Icon(Icons.Filled.LocalOffer, contentDescription = "Good Girl", tint = Color.White, modifier = Modifier.size(16.dp))
+                Text("Good Girl", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 1)
+            }
+            Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
@@ -6986,21 +7048,54 @@ private fun DailySalesScreen(
         Row(
             modifier = Modifier.fillMaxWidth().testTag("daily-sales-actions"),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Button(onClick = { showMaterialPicker = true }, modifier = Modifier.testTag("daily-sales-new-sale")) {
-                Text("بيع جديد")
-            }
-            OutlinedButton(onClick = { showDailyReport = true }, modifier = Modifier.testTag("daily-sales-report")) {
-                Text("تقرير اليوم")
+            TextButton(
+                modifier = Modifier.testTag("daily-sales-action-date"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 5.dp, vertical = 2.dp),
+                onClick = {
+                    val selectedDate = Calendar.getInstance().apply { timeInMillis = selectedDay }
+                    android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            selectedDay = Calendar.getInstance().apply {
+                                set(Calendar.YEAR, year)
+                                set(Calendar.MONTH, month)
+                                set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                                set(Calendar.HOUR_OF_DAY, 0)
+                                set(Calendar.MINUTE, 0)
+                                set(Calendar.SECOND, 0)
+                                set(Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                        },
+                        selectedDate.get(Calendar.YEAR),
+                        selectedDate.get(Calendar.MONTH),
+                        selectedDate.get(Calendar.DAY_OF_MONTH)
+                    ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                }
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("التاريخ", fontSize = 10.sp, color = Ink)
+                    Icon(Icons.Filled.CalendarToday, contentDescription = "التاريخ", tint = BrandBlue, modifier = Modifier.size(16.dp))
+                }
             }
             androidx.compose.material3.OutlinedTextField(
                 value = postedSalesSearchQuery,
                 onValueChange = { postedSalesSearchQuery = it },
-                modifier = Modifier.weight(1f).testTag("daily-sales-posted-search"),
-                label = { Text("بحث بالاسم أو الكود") },
+                modifier = Modifier.weight(1f).testTag("daily-sales-posted-search").heightIn(min = 48.dp),
+                label = { Text("بحث بالاسم أو الكود", fontSize = 10.sp) },
                 singleLine = true
             )
+            OutlinedButton(
+                onClick = { showDailyReport = true },
+                modifier = Modifier.testTag("daily-sales-report"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 5.dp)
+            ) { Text("تقرير اليوم", fontSize = 10.sp) }
+            Button(
+                onClick = { showMaterialPicker = true },
+                modifier = Modifier.testTag("daily-sales-new-sale"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 5.dp)
+            ) { Text("بيع جديد", fontSize = 10.sp) }
         }
 
         Row(
@@ -7060,7 +7155,7 @@ private fun DailySalesScreen(
                         .horizontalScroll(rememberScrollState())
                         .padding(bottom = 4.dp)
                 ) {
-                    Column(modifier = Modifier.width(1040.dp)) {
+                    Column(modifier = Modifier.width(900.dp)) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -7069,15 +7164,15 @@ private fun DailySalesScreen(
                                 .padding(vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("تسلسل", modifier = Modifier.width(52.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("المادة", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text("الكمية أو الوحدة", modifier = Modifier.width(110.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المبيع", modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("الأرباح", modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("العميل (دائن لأجل)", modifier = Modifier.width(140.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("مصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("ملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
-                            Text("إجراء", modifier = Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("تسلسل", modifier = Modifier.width(44.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("المادة", modifier = Modifier.width(165.dp).padding(horizontal = 8.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("الكمية أو الوحدة", modifier = Modifier.width(85.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("المبيع", modifier = Modifier.width(105.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("الأرباح", modifier = Modifier.width(85.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("العميل (دائن لأجل)", modifier = Modifier.width(130.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("مصروفات", modifier = Modifier.width(85.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("ملاحظات", modifier = Modifier.width(130.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
+                            Text("إجراء", modifier = Modifier.width(56.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
                         }
                         if (filteredRows.isEmpty()) {
                             Box(
@@ -7110,13 +7205,13 @@ private fun DailySalesScreen(
                             ) {
                                 Text(
                                     (index + 1).toString(),
-                                    modifier = Modifier.width(52.dp),
+                                    modifier = Modifier.width(44.dp),
                                     color = MutedText,
                                     fontSize = 10.sp,
                                     textAlign = TextAlign.Center
                                 )
                                 Column(
-                                    modifier = Modifier.width(190.dp).padding(horizontal = 8.dp),
+                                    modifier = Modifier.width(165.dp).padding(horizontal = 8.dp),
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(row.productName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
@@ -7129,14 +7224,14 @@ private fun DailySalesScreen(
                                 }
                                 Text(
                                     row.quantity + " " + row.unitName,
-                                    modifier = Modifier.width(110.dp).padding(horizontal = 4.dp),
+                                    modifier = Modifier.width(85.dp).padding(horizontal = 4.dp),
                                     color = Ink,
                                     fontSize = 10.sp,
                                     textAlign = TextAlign.Center,
                                     maxLines = 2
                                 )
                                 Column(
-                                    modifier = Modifier.width(120.dp).padding(horizontal = 4.dp),
+                                    modifier = Modifier.width(105.dp).padding(horizontal = 4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
@@ -7145,7 +7240,7 @@ private fun DailySalesScreen(
                                 }
                                 Text(
                                     row.profit.stripTrailingZeros().toPlainString() + " " + row.currencyCode,
-                                    modifier = Modifier.width(100.dp).padding(horizontal = 4.dp),
+                                    modifier = Modifier.width(85.dp).padding(horizontal = 4.dp),
                                     color = if (row.profit >= BigDecimal.ZERO) SoftGreen else SoftRed,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
@@ -7153,7 +7248,7 @@ private fun DailySalesScreen(
                                     maxLines = 2
                                 )
                                 Column(
-                                    modifier = Modifier.width(140.dp).padding(horizontal = 4.dp),
+                                    modifier = Modifier.width(130.dp).padding(horizontal = 4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
@@ -7178,21 +7273,21 @@ private fun DailySalesScreen(
                                 }
                                 Text(
                                     if (isInvoiceSummaryRow) row.expenses else "—",
-                                    modifier = Modifier.width(90.dp).padding(horizontal = 4.dp),
+                                    modifier = Modifier.width(85.dp).padding(horizontal = 4.dp),
                                     color = MutedText,
                                     fontSize = 10.sp,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
                                     row.note.ifBlank { "—" },
-                                    modifier = Modifier.width(158.dp).padding(horizontal = 6.dp),
+                                    modifier = Modifier.width(130.dp).padding(horizontal = 6.dp),
                                     color = MutedText,
                                     fontSize = 10.sp,
                                     maxLines = 3
                                 )
                                 TextButton(
                                     onClick = { selectedDailySaleDetails = row },
-                                    modifier = Modifier.width(80.dp).testTag("daily-sales-row-details")
+                                    modifier = Modifier.width(56.dp).testTag("daily-sales-row-details")
                                 ) { Text("عرض") }
                             }
                             if (index < filteredRows.lastIndex) {
@@ -7206,22 +7301,22 @@ private fun DailySalesScreen(
                                 .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("—", modifier = Modifier.width(52.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("إجمالي اليوم", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text(rows.size.toString() + " سطر", modifier = Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text(formatCurrencyTotals(salesTotals), modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text(formatCurrencyTotals(profitTotals), modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 9.sp, textAlign = TextAlign.Center)
-                            Text("—", modifier = Modifier.width(140.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("—", modifier = Modifier.width(44.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("إجمالي اليوم", modifier = Modifier.width(165.dp).padding(horizontal = 8.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(rows.size.toString() + " سطر", modifier = Modifier.width(85.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text(formatCurrencyTotals(salesTotals), modifier = Modifier.width(105.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text(formatCurrencyTotals(profitTotals), modifier = Modifier.width(85.dp).padding(horizontal = 4.dp), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 9.sp, textAlign = TextAlign.Center)
+                            Text("—", modifier = Modifier.width(130.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
                             Text(
                                 formatCurrencyTotals(expenseTotals),
-                                modifier = Modifier.width(90.dp).padding(horizontal = 3.dp),
+                                modifier = Modifier.width(85.dp).padding(horizontal = 3.dp),
                                 color = SoftRed,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 9.sp,
                                 textAlign = TextAlign.Center
                             )
-                            Text("عدد السطور: " + rows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
-                            Text("—", modifier = Modifier.width(80.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("عدد السطور: " + rows.size, modifier = Modifier.width(130.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
+                            Text("—", modifier = Modifier.width(56.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -7244,100 +7339,238 @@ private fun DailySalesScreen(
                     color = MutedText,
                     fontSize = 11.sp
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth().testTag("daily-sales-reference-input-panels"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Card(
+                        modifier = Modifier.weight(1.25f).heightIn(min = 174.dp).testTag("daily-sales-reference-item-panel"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Filled.Inventory, contentDescription = null, tint = BrandBlue, modifier = Modifier.size(17.dp))
+                                Text("اختيار المادة", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                            Material3OutlinedTextField(
+                                value = productSearchQuery,
+                                onValueChange = { productSearchQuery = it },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("daily-sales-panel-product-search"),
+                                label = { Text("بحث باسم المادة أو الكود", fontSize = 9.sp) },
+                                singleLine = true
+                            )
+                            OutlinedButton(
+                                onClick = { showDailySalesBarcodeScanner = true },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp).testTag("daily-sales-panel-barcode"),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Filled.QrCodeScanner, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Text("مسح الباركود", fontSize = 9.sp)
+                            }
+                            if (filteredProducts.isEmpty()) {
+                                Text("لا توجد مواد مطابقة", color = MutedText, fontSize = 9.sp)
+                            } else {
+                                filteredProducts.take(3).forEach { product ->
+                                    TextButton(
+                                        onClick = { selectDailySalesProduct(product) },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 25.dp),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                product.name,
+                                                color = if (product.id == selectedProductId) BrandBlue else Ink,
+                                                fontSize = 9.sp,
+                                                fontWeight = if (product.id == selectedProductId) FontWeight.Bold else FontWeight.Normal,
+                                                maxLines = 1
+                                            )
+                                            Text(product.sku.ifBlank { "—" }, color = MutedText, fontSize = 8.sp, maxLines = 1)
+                                        }
+                                    }
+                                }
+                            }
+                            TextButton(
+                                onClick = { showMaterialPicker = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                            ) { Text("عرض جميع المواد", fontSize = 9.sp) }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.weight(1f).heightIn(min = 174.dp).testTag("daily-sales-reference-quantity-panel"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Filled.Straighten, contentDescription = null, tint = BrandBlue, modifier = Modifier.size(17.dp))
+                                Text("الكمية / الوحدة", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                        val reduced = current.subtract(BigDecimal.ONE)
+                                        quantity = (if (reduced > BigDecimal.ZERO) reduced else BigDecimal("0.1"))
+                                            .stripTrailingZeros().toPlainString()
+                                    },
+                                    enabled = selectedProduct != null,
+                                    modifier = Modifier.weight(0.22f).height(46.dp),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                                ) { Text("−", fontSize = 20.sp) }
+                                Material3OutlinedTextField(
+                                    value = quantity,
+                                    onValueChange = { quantity = it },
+                                    enabled = selectedProduct != null,
+                                    modifier = Modifier.weight(0.56f).height(52.dp).testTag("daily-sales-quantity"),
+                                    label = { Text("الكمية", fontSize = 9.sp) },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        val current = quantity.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                                        quantity = current.add(BigDecimal.ONE).stripTrailingZeros().toPlainString()
+                                    },
+                                    enabled = selectedProduct != null,
+                                    modifier = Modifier.weight(0.22f).height(46.dp),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                                ) { Text("+", fontSize = 19.sp) }
+                            }
+                            Text("الوحدات المتاحة", color = MutedText, fontSize = 9.sp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                if (selectedProduct == null) {
+                                    Text("اختر مادة لعرض وحداتها", color = MutedText, fontSize = 9.sp)
+                                } else if (productUnits.isEmpty()) {
+                                    Text(selectedProduct.baseUnit, color = BrandBlue, fontSize = 9.sp)
+                                } else {
+                                    productUnits.take(4).forEach { unit ->
+                                        val activeUnit = unit.unitName == (selectedUnit?.unitName ?: selectedProduct.baseUnit)
+                                        OutlinedButton(
+                                            onClick = {
+                                                selectedUnitName = unit.unitName
+                                                val factor = unit.baseFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                                salePrice = (selectedProduct.salePrice.toBigDecimalOrNull() ?: BigDecimal.ZERO)
+                                                    .multiply(factor).stripTrailingZeros().toPlainString()
+                                            },
+                                            modifier = Modifier.height(34.dp),
+                                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 7.dp, vertical = 0.dp)
+                                        ) {
+                                            Text(if (activeUnit) "✓ " + unit.unitName else unit.unitName, fontSize = 8.sp, maxLines = 1)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.weight(1f).heightIn(min = 174.dp).testTag("daily-sales-reference-price-panel"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Filled.LocalOffer, contentDescription = null, tint = BrandBlue, modifier = Modifier.size(17.dp))
+                                Text("سعر البيع", color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                            Material3OutlinedTextField(
+                                value = salePrice,
+                                onValueChange = { salePrice = it },
+                                enabled = selectedProduct != null,
+                                modifier = Modifier.fillMaxWidth().height(52.dp).testTag("daily-sales-sale-price"),
+                                label = { Text("سعر الوحدة", fontSize = 9.sp) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                            )
+                            Text(
+                                if (selectedProduct == null) "اختر مادة أولاً"
+                                else "العملة: " + if (currentCurrencyCode == "USD") "دولار أمريكي (USD)" else "ليرة سورية (SYP)",
+                                color = BrandBlue,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 9.sp
+                            )
+                            Text(
+                                "تُحفظ عملة البيع وفق تسعير المادة لحماية التكلفة والسجل التاريخي.",
+                                color = MutedText,
+                                fontSize = 8.sp
+                            )
+                            OutlinedButton(
+                                onClick = { showSaleEditor = true },
+                                enabled = selectedProduct != null,
+                                modifier = Modifier.fillMaxWidth().testTag("daily-sales-discount-received-editor"),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 3.dp)
+                            ) { Text("الخصم / المقبوض", fontSize = 9.sp) }
+                        }
+                    }
+                }
+
                 Column(Modifier.fillMaxWidth().testTag("daily-sales-entry-table-scroll").horizontalScroll(rememberScrollState())) {
-                    Column(Modifier.width(960.dp)) {
+                    Column(Modifier.width(900.dp)) {
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("تسلسل", Modifier.width(52.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المادة", Modifier.width(190.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text("الكمية أو الوحدة", Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المبيع", Modifier.width(120.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("الأرباح", Modifier.width(100.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("العميل (دائن لأجل)", Modifier.width(140.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("مصروفات", Modifier.width(90.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("ملاحظات", Modifier.width(158.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("تسلسل", Modifier.width(44.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("المادة", Modifier.width(170.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("الكمية أو الوحدة", Modifier.width(85.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("المبيع", Modifier.width(115.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("الأرباح", Modifier.width(85.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                            Text("العميل (دائن لأجل)", Modifier.width(135.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("مصروفات", Modifier.width(85.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Text("ملاحظات", Modifier.width(156.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
                         }
                         Row(
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) {
                                 Text((pendingDailySales.size + 1).toString(), color = MutedText, fontSize = 11.sp)
                             }
-                            Box(Modifier.width(190.dp).testTag("daily-sales-material-cell").clickable { showMaterialPicker = true }.padding(horizontal = 6.dp, vertical = 10.dp)) {
+                            Box(Modifier.width(170.dp).testTag("daily-sales-material-cell").clickable { showMaterialPicker = true }.padding(horizontal = 6.dp, vertical = 10.dp)) {
                                 Text(selectedProduct?.name ?: "اختيار المادة", color = if (selectedProduct == null) BrandBlue else Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, maxLines = 2)
                             }
-                            Box(Modifier.width(110.dp).padding(horizontal = 3.dp, vertical = 4.dp)) {
-                                if (selectedProduct == null) {
-                                    Text("—", modifier = Modifier.align(Alignment.Center), color = MutedText)
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Material3OutlinedTextField(
-                                            value = quantity,
-                                            onValueChange = { quantity = it },
-                                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("daily-sales-quantity"),
-                                            label = { Text("الكمية") },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                                        )
-                                        Box {
-                                            TextButton(
-                                                onClick = { unitMenuExpanded = true },
-                                                modifier = Modifier.fillMaxWidth(),
-                                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = 0.dp)
-                                            ) {
-                                                Text(selectedUnit?.unitName ?: selectedProduct.baseUnit, fontSize = 10.sp)
-                                            }
-                                            DropdownMenu(
-                                                expanded = unitMenuExpanded,
-                                                onDismissRequest = { unitMenuExpanded = false }
-                                            ) {
-                                                productUnits.forEach { unit ->
-                                                    DropdownMenuItem(
-                                                        text = {
-                                                            Text("1 ${unit.unitName} = ${unit.baseFactor} ${selectedProduct.baseUnit}")
-                                                        },
-                                                        onClick = {
-                                                            selectedUnitName = unit.unitName
-                                                            val factor = unit.baseFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
-                                                            salePrice = (selectedProduct.salePrice.toBigDecimalOrNull() ?: BigDecimal.ZERO)
-                                                                .multiply(factor).stripTrailingZeros().toPlainString()
-                                                            unitMenuExpanded = false
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
+                            Box(Modifier.width(85.dp).padding(horizontal = 3.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    if (selectedProduct == null) "—" else quantity + " " + (selectedUnit?.unitName ?: selectedProduct.baseUnit),
+                                    modifier = Modifier.testTag("daily-sales-entry-quantity-cell"),
+                                    color = if (selectedProduct == null) MutedText else Ink,
+                                    fontSize = 10.sp,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2
+                                )
+                            }
+                            Box(Modifier.width(115.dp).padding(horizontal = 2.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        if (selectedProduct == null) "—" else salePrice,
+                                        modifier = Modifier.testTag("daily-sales-entry-price-cell"),
+                                        color = if (selectedProduct == null) MutedText else Ink,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (selectedProduct != null) Text(currentCurrencyCode, color = MutedText, fontSize = 8.sp)
                                 }
                             }
-                            Box(Modifier.width(120.dp).padding(horizontal = 2.dp, vertical = 4.dp)) {
-                                if (selectedProduct == null) {
-                                    Text("—", modifier = Modifier.align(Alignment.Center), color = MutedText)
-                                } else {
-                                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                        Material3OutlinedTextField(
-                                            value = salePrice,
-                                            onValueChange = { salePrice = it },
-                                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("daily-sales-sale-price"),
-                                            label = { Text("السعر") },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                                        )
-                                        TextButton(
-                                            onClick = { showSaleEditor = true },
-                                            modifier = Modifier.fillMaxWidth().testTag("daily-sales-discount-received-editor"),
-                                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 0.dp)
-                                        ) { Text("خصم / قبض", fontSize = 9.sp) }
-                                    }
-                                }
-                            }
-                            Box(Modifier.width(100.dp).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(85.dp).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
                                 Text(if (selectedProduct == null) "—" else previewProfit.stripTrailingZeros().toPlainString() + " " + currentCurrencyCode, color = if (selectedProduct == null) MutedText else if (previewProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
                             }
-                            Box(Modifier.width(140.dp).padding(horizontal = 4.dp, vertical = 8.dp)) {
+                            Box(Modifier.width(135.dp).padding(horizontal = 4.dp, vertical = 8.dp)) {
                                 TextButton(
                                     onClick = { inlinePartyMenuExpanded = true },
                                     modifier = Modifier.fillMaxWidth().testTag("daily-sales-customer-picker"),
@@ -7386,7 +7619,7 @@ private fun DailySalesScreen(
                                     )
                                 }
                             }
-                            Box(Modifier.width(90.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(85.dp).padding(horizontal = 4.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                                 Text(
                                     if (selectedProduct == null) "احفظ السطر أولاً" else "أضف المصروف بعد حفظ السطر",
                                     color = MutedText,
@@ -7394,7 +7627,7 @@ private fun DailySalesScreen(
                                     textAlign = TextAlign.Center
                                 )
                             }
-                            Box(Modifier.width(158.dp).padding(horizontal = 4.dp, vertical = 4.dp)) {
+                            Box(Modifier.width(156.dp).padding(horizontal = 4.dp, vertical = 4.dp)) {
                                 Material3OutlinedTextField(
                                     value = note,
                                     onValueChange = { note = it },
@@ -7418,20 +7651,20 @@ private fun DailySalesScreen(
                                 Modifier.fillMaxWidth().background(if (index % 2 == 0) MaterialTheme.colorScheme.surface else CardSurface).padding(vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) { Text((index + 1).toString(), color = MutedText, fontSize = 10.sp) }
-                                Column(Modifier.width(190.dp).padding(horizontal = 6.dp)) {
+                                Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) { Text((index + 1).toString(), color = MutedText, fontSize = 10.sp) }
+                                Column(Modifier.width(170.dp).padding(horizontal = 6.dp)) {
                                     Text(pending.productName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, maxLines = 2)
                                     Text("مسودة غير مرحلة", color = MutedText, fontSize = 9.sp)
                                 }
-                                Text("${pending.quantity} ${pending.unitName}", Modifier.width(110.dp), color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center)
-                                Column(Modifier.width(120.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${pending.quantity} ${pending.unitName}", Modifier.width(85.dp), color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center)
+                                Column(Modifier.width(115.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(amount.stripTrailingZeros().toPlainString(), color = Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                                     Text(pending.currencyCode, color = MutedText, fontSize = 9.sp)
                                 }
-                                Text(pendingProfit.stripTrailingZeros().toPlainString() + " " + pending.currencyCode, Modifier.width(100.dp), color = if (pendingProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontSize = 10.sp, textAlign = TextAlign.Center)
-                                Text(customers.firstOrNull { it.id == pending.customerId }?.name ?: "نقدي", Modifier.width(140.dp).padding(horizontal = 3.dp), color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
+                                Text(pendingProfit.stripTrailingZeros().toPlainString() + " " + pending.currencyCode, Modifier.width(85.dp), color = if (pendingProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontSize = 10.sp, textAlign = TextAlign.Center)
+                                Text(customers.firstOrNull { it.id == pending.customerId }?.name ?: "نقدي", Modifier.width(135.dp).padding(horizontal = 3.dp), color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
                                 Box(
-                                    Modifier.width(90.dp)
+                                    Modifier.width(85.dp)
                                         .clickable(enabled = !isSaving) { beginEditingDailySalesExpenses(pending) }
                                         .padding(horizontal = 3.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center
@@ -7450,7 +7683,7 @@ private fun DailySalesScreen(
                                         maxLines = 3
                                     )
                                 }
-                                Column(Modifier.width(158.dp).padding(horizontal = 4.dp)) {
+                                Column(Modifier.width(156.dp).padding(horizontal = 4.dp)) {
                                     Text(pending.note.ifBlank { "—" }, color = MutedText, fontSize = 9.sp, maxLines = 2)
                                     TextButton(
                                         enabled = !isSaving && isDraftPersisted,
@@ -7477,6 +7710,38 @@ private fun DailySalesScreen(
                         }
                     }
                 }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("المبيعات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(salesTotals), color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("الأرباح", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("المصروفات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
+                }
+                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("عدد العمليات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(operationCount.toString(), color = BrandBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
+            }
+        }
+
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
@@ -7561,36 +7826,6 @@ private fun DailySalesScreen(
             }
         }
 
-        Card(
-            modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("المبيعات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Text(formatCurrencyTotals(salesTotals), color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-                }
-                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("الأرباح", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-                }
-                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("المصروفات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontSize = 9.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-                }
-                Box(Modifier.width(1.dp).height(40.dp).background(BrandBlue.copy(alpha = 0.35f)))
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("عدد العمليات", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Text(operationCount.toString(), color = BrandBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                }
-            }
-        }
 
         Text(
             "كل مبيعة تُحفظ كفاتورة بيع عادية من سطر واحد؛ لذلك تُحدّث المخزون وكشف الحساب والصندوق والتقارير من مصدر واحد دون تكرار.",

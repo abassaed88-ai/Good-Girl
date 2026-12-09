@@ -24,6 +24,24 @@ class DailySalesHeaderReferenceTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun dailySalesOpensInLandscapeWithAllThreeReferenceInputPanels() {
+        composeRule.onNodeWithText("المبيعات اليومية")
+            .performScrollTo()
+            .performClick()
+
+        composeRule.waitUntil(10_000) {
+            composeRule.activity.resources.configuration.orientation ==
+                android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        }
+        composeRule.onNodeWithTag("daily-sales-reference-input-panels")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-reference-item-panel").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-reference-quantity-panel").assertIsDisplayed()
+        composeRule.onNodeWithTag("daily-sales-reference-price-panel").assertIsDisplayed()
+    }
+
+    @Test
     fun dailySalesHeaderShowsApprovedNavigationAndDateControls() {
         composeRule.onNodeWithText("المبيعات اليومية")
             .performScrollTo()
