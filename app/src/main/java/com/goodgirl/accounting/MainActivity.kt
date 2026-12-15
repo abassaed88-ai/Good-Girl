@@ -6974,12 +6974,15 @@ private fun DailySalesScreen(
                     fontSize = 11.sp
                 )
 
-                Column(
-                    Modifier.fillMaxWidth().testTag("daily-sales-entry-table-scroll"),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("daily-sales-entry-table-scroll")
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-material"),
+                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-material"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
@@ -7036,7 +7039,7 @@ private fun DailySalesScreen(
                     }
 
                     Card(
-                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-price"),
+                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-price"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
@@ -7083,7 +7086,7 @@ private fun DailySalesScreen(
                     }
 
                     Card(
-                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-panel-customer"),
+                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-customer"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
