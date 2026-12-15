@@ -6892,14 +6892,19 @@ private fun DailySalesScreen(
         modifier = Modifier.fillMaxSize().imePadding()
             .testTag("daily-sales-scroll-viewport")
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-            .testTag(
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Keep the draft-state marker on its own semantics node.
+        // Chaining a second testTag onto the scroll container masks one of the tags
+        // in Compose semantics, making UI tests unable to observe the settled state.
+        Spacer(
+            Modifier.size(1.dp).testTag(
                 if (!isSaving && isDraftPersisted && pendingDailySales.isEmpty() &&
                     editingDraftLineId == null && !showExpenseEditor && expenseEditingLineId == null
                 ) "daily-sales-draft-settled" else "daily-sales-draft-pending"
-            ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+            )
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
