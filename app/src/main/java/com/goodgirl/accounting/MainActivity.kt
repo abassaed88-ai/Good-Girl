@@ -7253,53 +7253,12 @@ private fun DailySalesScreen(
             color = MutedText,
             fontSize = 11.sp
         )
-        Card(
-            modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = CardSurface)
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    Modifier.weight(1f).testTag("daily-sales-summary-sales"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("المبيعات", color = MutedText, fontSize = 10.sp, maxLines = 1)
-                    Text(formatCurrencyTotals(salesTotals), color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
-                }
-                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
-                Column(
-                    Modifier.weight(1f).testTag("daily-sales-summary-profit"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("الأرباح", color = MutedText, fontSize = 10.sp, maxLines = 1)
-                    Text(formatCurrencyTotals(profitTotals), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
-                }
-                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
-                Column(
-                    Modifier.weight(1f).testTag("daily-sales-summary-expenses"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("المصروفات", color = MutedText, fontSize = 10.sp, maxLines = 1)
-                    Text(formatCurrencyTotals(expenseTotals), color = SoftRed, fontWeight = FontWeight.Bold, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
-                }
-                androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
-                Column(
-                    Modifier.weight(1f).testTag("daily-sales-summary-count"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text("العمليات", color = MutedText, fontSize = 10.sp, maxLines = 1)
-                    Text(operationCount.toString(), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
-                }
-            }
-        }
+        DailySalesTotals(
+            salesTotals = salesTotals,
+            profitTotals = profitTotals,
+            expenseTotals = expenseTotals,
+            operationCount = operationCount
+        )
 
         Card(
             modifier = Modifier.fillMaxWidth().testTag("daily-sales-entry-workspace"),
@@ -8069,6 +8028,52 @@ if (editingDraftLineId != null) {
 
 }
 
+
+@Composable
+private fun DailySalesTotals(
+    salesTotals: Map<String, BigDecimal>,
+    profitTotals: Map<String, BigDecimal>,
+    expenseTotals: Map<String, BigDecimal>,
+    operationCount: Int
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("daily-sales-summary-strip"),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = CardSurface)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DailySalesTotalCell("المبيعات", formatCurrencyTotals(salesTotals), BrandBlue, "daily-sales-summary-sales")
+            androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+            DailySalesTotalCell("الأرباح", formatCurrencyTotals(profitTotals), SoftGreen, "daily-sales-summary-profit")
+            androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+            DailySalesTotalCell("المصروفات", formatCurrencyTotals(expenseTotals), SoftRed, "daily-sales-summary-expenses")
+            androidx.compose.material3.VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.height(38.dp))
+            DailySalesTotalCell("العمليات", operationCount.toString(), Ink, "daily-sales-summary-count", valueSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DailySalesTotalCell(
+    title: String,
+    value: String,
+    valueColor: Color,
+    tag: String,
+    valueSize: androidx.compose.ui.unit.TextUnit = 10.sp
+) {
+    Column(
+        Modifier.weight(1f).testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(title, color = MutedText, fontSize = 10.sp, maxLines = 1)
+        Text(value, color = valueColor, fontWeight = FontWeight.Bold, fontSize = valueSize, maxLines = 2, textAlign = TextAlign.Center)
+    }
+}
 
 private fun formatCurrencyTotals(values: Map<String, BigDecimal>): String {
     if (values.isEmpty()) return "0"
