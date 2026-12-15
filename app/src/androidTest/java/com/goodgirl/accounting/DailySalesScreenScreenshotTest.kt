@@ -233,8 +233,8 @@ class DailySalesScreenScreenshotTest {
             composeRule.onNodeWithTag("daily-sales-scroll-viewport")
                 .performTouchInput {
                     swipeUp(
-                        startY = size.height * 0.75f,
-                        endY = size.height * 0.58f,
+                        startY = visibleSize.height * 0.75f,
+                        endY = visibleSize.height * 0.58f,
                         durationMillis = 400
                     )
                 }
