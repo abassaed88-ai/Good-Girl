@@ -6918,62 +6918,17 @@ private fun DailySalesScreen(
             onBack = onBack,
             onSelectedDayChange = { selectedDay = it }
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().testTag("daily-sales-actions"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(onClick = { showMaterialPicker = true }, modifier = Modifier.testTag("daily-sales-new-sale")) {
-                Text("بيع جديد")
-            }
-            OutlinedButton(onClick = { showDailyReport = true }, modifier = Modifier.testTag("daily-sales-report")) {
-                Text("تقرير اليوم")
-            }
-            androidx.compose.material3.OutlinedTextField(
-                value = postedSalesSearchQuery,
-                onValueChange = { postedSalesSearchQuery = it },
-                modifier = Modifier.weight(1f).testTag("daily-sales-posted-search"),
-                label = { Text("بحث بالاسم أو الكود") },
-                singleLine = true
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().testTag("daily-sales-day-navigation"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(
-                modifier = Modifier.testTag("daily-sales-day-previous"),
-                onClick = {
-                    selectedDay = Calendar.getInstance().apply {
-                        timeInMillis = selectedDay
-                        add(Calendar.DAY_OF_MONTH, -1)
-                    }.timeInMillis
-                }
-            ) { Text("اليوم السابق") }
-            TextButton(
-                modifier = Modifier.testTag("daily-sales-return-today"),
-                onClick = {
-                    selectedDay = Calendar.getInstance().apply {
-                        set(Calendar.HOUR_OF_DAY, 0)
-                        set(Calendar.MINUTE, 0)
-                        set(Calendar.SECOND, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                }
-            ) { Text("العودة إلى اليوم") }
-            TextButton(
-                modifier = Modifier.testTag("daily-sales-day-next"),
-                enabled = canAdvanceDailySalesDay(selectedDay, todayStart),
-                onClick = {
-                    selectedDay = Calendar.getInstance().apply {
-                        timeInMillis = selectedDay
-                        add(Calendar.DAY_OF_MONTH, 1)
-                    }.timeInMillis
-                }
-            ) { Text("اليوم التالي") }
-        }
+        DailySalesActionsToolbar(
+            postedSalesSearchQuery = postedSalesSearchQuery,
+            onNewSale = { showMaterialPicker = true },
+            onShowDailyReport = { showDailyReport = true },
+            onSearchQueryChange = { postedSalesSearchQuery = it }
+        )
+        DailySalesDayNavigation(
+            selectedDay = selectedDay,
+            todayStart = todayStart,
+            onSelectedDayChange = { selectedDay = it }
+        )
 
         Text(
             "دفتر المبيعات اليومي (" + filteredRows.size + " من " + rows.size + " سطر)",
@@ -8170,5 +8125,78 @@ private fun DailySalesHeader(
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = Color.White)
         }
+    }
+}
+
+
+@Composable
+private fun DailySalesActionsToolbar(
+    postedSalesSearchQuery: String,
+    onNewSale: () -> Unit,
+    onShowDailyReport: () -> Unit,
+    onSearchQueryChange: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("daily-sales-actions"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Button(onClick = onNewSale, modifier = Modifier.testTag("daily-sales-new-sale")) {
+            Text("بيع جديد")
+        }
+        OutlinedButton(onClick = onShowDailyReport, modifier = Modifier.testTag("daily-sales-report")) {
+            Text("تقرير اليوم")
+        }
+        androidx.compose.material3.OutlinedTextField(
+            value = postedSalesSearchQuery,
+            onValueChange = onSearchQueryChange,
+            modifier = Modifier.weight(1f).testTag("daily-sales-posted-search"),
+            label = { Text("بحث بالاسم أو الكود") },
+            singleLine = true
+        )
+    }
+}
+
+@Composable
+private fun DailySalesDayNavigation(
+    selectedDay: Long,
+    todayStart: Long,
+    onSelectedDayChange: (Long) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag("daily-sales-day-navigation"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        TextButton(
+            modifier = Modifier.testTag("daily-sales-day-previous"),
+            onClick = {
+                onSelectedDayChange(Calendar.getInstance().apply {
+                    timeInMillis = selectedDay
+                    add(Calendar.DAY_OF_MONTH, -1)
+                }.timeInMillis)
+            }
+        ) { Text("اليوم السابق") }
+        TextButton(
+            modifier = Modifier.testTag("daily-sales-return-today"),
+            onClick = {
+                onSelectedDayChange(Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis)
+            }
+        ) { Text("العودة إلى اليوم") }
+        TextButton(
+            modifier = Modifier.testTag("daily-sales-day-next"),
+            enabled = canAdvanceDailySalesDay(selectedDay, todayStart),
+            onClick = {
+                onSelectedDayChange(Calendar.getInstance().apply {
+                    timeInMillis = selectedDay
+                    add(Calendar.DAY_OF_MONTH, 1)
+                }.timeInMillis)
+            }
+        ) { Text("اليوم التالي") }
     }
 }
