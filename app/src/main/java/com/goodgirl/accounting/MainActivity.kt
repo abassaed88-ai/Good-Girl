@@ -6937,185 +6937,15 @@ private fun DailySalesScreen(
             fontWeight = FontWeight.Bold,
             color = Ink
         )
-        Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // Tag the clipped viewport, not the wider 1040dp scrolling content.
-                        .testTag("daily-sales-ledger-scroll")
-                        .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 4.dp)
-                ) {
-                    Column(modifier = Modifier.width(1040.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("daily-sales-table-header")
-                                .background(Color(0xFF168F91))
-                                .padding(vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("تسلسل", modifier = Modifier.width(52.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("المادة", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text("الكمية أو الوحدة", modifier = Modifier.width(110.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("المبيع", modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("الأرباح", modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                            Text("العميل (دائن لأجل)", modifier = Modifier.width(140.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("مصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("ملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
-                            Text("إجراء", modifier = Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
-                        }
-                        if (filteredRows.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("daily-sales-empty-row")
-                                    .padding(horizontal = 16.dp, vertical = 20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    if (rows.isEmpty()) "لا توجد مبيعات مرحلة في هذا اليوم."
-                                    else "لا توجد نتائج تطابق البحث.",
-                                    modifier = Modifier.testTag("daily-sales-empty-message"),
-                                    color = MutedText,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                        filteredRows.forEachIndexed { index, row ->
-                            val isInvoiceSummaryRow = index in invoiceSummaryRowIndices
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        if (index % 2 == 0) MaterialTheme.colorScheme.surface
-                                        else CardSurface
-                                    )
-                                    .padding(vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    (index + 1).toString(),
-                                    modifier = Modifier.width(52.dp),
-                                    color = MutedText,
-                                    fontSize = 10.sp,
-                                    textAlign = TextAlign.Center
-                                )
-                                Column(
-                                    modifier = Modifier.width(190.dp).padding(horizontal = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Text(row.productName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
-                                    Text(
-                                        row.invoiceNumber + " · " + SimpleDateFormat("HH:mm", Locale.US).format(Date(row.issuedAt)),
-                                        color = MutedText,
-                                        fontSize = 9.sp,
-                                        maxLines = 1
-                                    )
-                                }
-                                Text(
-                                    row.quantity + " " + row.unitName,
-                                    modifier = Modifier.width(110.dp).padding(horizontal = 4.dp),
-                                    color = Ink,
-                                    fontSize = 10.sp,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2
-                                )
-                                Column(
-                                    modifier = Modifier.width(120.dp).padding(horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(row.netSales.stripTrailingZeros().toPlainString(), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
-                                    Text(row.currencyCode, color = MutedText, fontSize = 9.sp)
-                                }
-                                Text(
-                                    row.profit.stripTrailingZeros().toPlainString() + " " + row.currencyCode,
-                                    modifier = Modifier.width(100.dp).padding(horizontal = 4.dp),
-                                    color = if (row.profit >= BigDecimal.ZERO) SoftGreen else SoftRed,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2
-                                )
-                                Column(
-                                    modifier = Modifier.width(140.dp).padding(horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(row.customerName, color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
-                                    val remainingAmount = row.remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                                    Text(
-                                        when {
-                                            !isInvoiceSummaryRow -> "—"
-                                            remainingAmount > BigDecimal.ZERO -> "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
-                                            row.customerName == "نقدي" -> "نقدي"
-                                            else -> "مسدد"
-                                        },
-                                        color = when {
-                                            !isInvoiceSummaryRow -> MutedText
-                                            remainingAmount > BigDecimal.ZERO -> SoftRed
-                                            else -> SoftGreen
-                                        },
-                                        fontSize = 8.sp,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1
-                                    )
-                                }
-                                Text(
-                                    if (isInvoiceSummaryRow) row.expenses else "—",
-                                    modifier = Modifier.width(90.dp).padding(horizontal = 4.dp),
-                                    color = MutedText,
-                                    fontSize = 10.sp,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    row.note.ifBlank { "—" },
-                                    modifier = Modifier.width(158.dp).padding(horizontal = 6.dp),
-                                    color = MutedText,
-                                    fontSize = 10.sp,
-                                    maxLines = 3
-                                )
-                                TextButton(
-                                    onClick = { selectedDailySaleDetails = row },
-                                    modifier = Modifier.width(80.dp).testTag("daily-sales-row-details")
-                                ) { Text("عرض") }
-                            }
-                            if (index < filteredRows.lastIndex) {
-                                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            }
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("—", modifier = Modifier.width(52.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text("إجمالي اليوم", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text(rows.size.toString() + " سطر", modifier = Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text(formatCurrencyTotals(salesTotals), modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text(formatCurrencyTotals(profitTotals), modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 9.sp, textAlign = TextAlign.Center)
-                            Text("—", modifier = Modifier.width(140.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
-                            Text(
-                                formatCurrencyTotals(expenseTotals),
-                                modifier = Modifier.width(90.dp).padding(horizontal = 3.dp),
-                                color = SoftRed,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 9.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Text("عدد السطور: " + rows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
-                            Text("—", modifier = Modifier.width(80.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
-                        }
-                    }
-                }
-            }
+        DailySalesLedgerTable(
+            rows = rows,
+            filteredRows = filteredRows,
+            invoiceSummaryRowIndices = invoiceSummaryRowIndices,
+            salesTotals = salesTotals,
+            profitTotals = profitTotals,
+            expenseTotals = expenseTotals,
+            onShowDetails = { selectedDailySaleDetails = it }
+        )
         Text(
             "اسحب الجدول أفقياً لرؤية بقية الأعمدة والإجراءات. تظهر مصروفات كل سطر في عمودها، ويُعرض مجموعها في نهاية الجدول حسب العملة.",
             color = MutedText,
@@ -8198,5 +8028,187 @@ private fun DailySalesDayNavigation(
                 }.timeInMillis)
             }
         ) { Text("اليوم التالي") }
+    }
+}
+
+
+@Composable
+private fun DailySalesLedgerTable(
+    rows: List<DailySaleRow>,
+    filteredRows: List<DailySaleRow>,
+    invoiceSummaryRowIndices: Set<Int>,
+    salesTotals: Map<String, BigDecimal>,
+    profitTotals: Map<String, BigDecimal>,
+    expenseTotals: Map<String, BigDecimal>,
+    onShowDetails: (DailySaleRow) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("daily-sales-ledger-table"),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = CardSurface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("daily-sales-ledger-scroll")
+                .horizontalScroll(rememberScrollState())
+                .padding(bottom = 4.dp)
+        ) {
+            Column(modifier = Modifier.width(1040.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("daily-sales-table-header")
+                        .background(Color(0xFF168F91))
+                        .padding(vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("تسلسل", modifier = Modifier.width(52.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text("المادة", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("الكمية أو الوحدة", modifier = Modifier.width(110.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("سعر البيع", modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text("الأرباح", modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                    Text("العميل (دائن لأجل)", modifier = Modifier.width(140.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("المصروفات", modifier = Modifier.width(90.dp).padding(horizontal = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("الملاحظات", modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Start)
+                    Text("التفاصيل", modifier = Modifier.width(80.dp), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center)
+                }
+                if (filteredRows.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("daily-sales-empty-row")
+                            .padding(horizontal = 16.dp, vertical = 20.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            if (rows.isEmpty()) "لا توجد مبيعات مرحلة في هذا اليوم."
+                            else "لا توجد نتائج تطابق البحث.",
+                            modifier = Modifier.testTag("daily-sales-empty-message"),
+                            color = MutedText,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+                filteredRows.forEachIndexed { index, row ->
+                    val isInvoiceSummaryRow = index in invoiceSummaryRowIndices
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (index % 2 == 0) MaterialTheme.colorScheme.surface else CardSurface)
+                            .padding(vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text((index + 1).toString(), modifier = Modifier.width(52.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                        Column(
+                            modifier = Modifier.width(190.dp).padding(horizontal = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(row.productName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
+                            Text(
+                                row.invoiceNumber + " · " + SimpleDateFormat("HH:mm", Locale.US).format(Date(row.issuedAt)),
+                                color = MutedText,
+                                fontSize = 9.sp,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            row.quantity + " " + row.unitName,
+                            modifier = Modifier.width(110.dp).padding(horizontal = 4.dp),
+                            color = Ink,
+                            fontSize = 10.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                        Column(
+                            modifier = Modifier.width(120.dp).padding(horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(row.netSales.stripTrailingZeros().toPlainString(), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
+                            Text(row.currencyCode, color = MutedText, fontSize = 9.sp)
+                        }
+                        Text(
+                            row.profit.stripTrailingZeros().toPlainString() + " " + row.currencyCode,
+                            modifier = Modifier.width(100.dp).padding(horizontal = 4.dp),
+                            color = if (row.profit >= BigDecimal.ZERO) SoftGreen else SoftRed,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                        Column(
+                            modifier = Modifier.width(140.dp).padding(horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(row.customerName, color = Ink, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 2)
+                            val remainingAmount = row.remaining.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                            Text(
+                                when {
+                                    !isInvoiceSummaryRow -> "—"
+                                    remainingAmount > BigDecimal.ZERO -> "متبقي: " + remainingAmount.stripTrailingZeros().toPlainString()
+                                    row.customerName == "نقدي" -> "نقدي"
+                                    else -> "مسدد"
+                                },
+                                color = when {
+                                    !isInvoiceSummaryRow -> MutedText
+                                    remainingAmount > BigDecimal.ZERO -> SoftRed
+                                    else -> SoftGreen
+                                },
+                                fontSize = 8.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
+                        Text(
+                            if (isInvoiceSummaryRow) row.expenses else "—",
+                            modifier = Modifier.width(90.dp).padding(horizontal = 4.dp),
+                            color = MutedText,
+                            fontSize = 10.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            row.note.ifBlank { "—" },
+                            modifier = Modifier.width(158.dp).padding(horizontal = 6.dp),
+                            color = MutedText,
+                            fontSize = 10.sp,
+                            maxLines = 3
+                        )
+                        TextButton(
+                            onClick = { onShowDetails(row) },
+                            modifier = Modifier.width(80.dp).testTag("daily-sales-row-details")
+                        ) { Text("عرض") }
+                    }
+                    if (index < filteredRows.lastIndex) {
+                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("—", modifier = Modifier.width(52.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text("إجمالي اليوم", modifier = Modifier.width(190.dp).padding(horizontal = 8.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(rows.size.toString() + " سطر", modifier = Modifier.width(110.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(salesTotals), modifier = Modifier.width(120.dp).padding(horizontal = 4.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text(formatCurrencyTotals(profitTotals), modifier = Modifier.width(100.dp).padding(horizontal = 4.dp), color = SoftGreen, fontWeight = FontWeight.Bold, fontSize = 9.sp, textAlign = TextAlign.Center)
+                    Text("—", modifier = Modifier.width(140.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                    Text(
+                        formatCurrencyTotals(expenseTotals),
+                        modifier = Modifier.width(90.dp).padding(horizontal = 3.dp),
+                        color = SoftRed,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 9.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Text("عدد السطور: " + rows.size, modifier = Modifier.width(158.dp).padding(horizontal = 6.dp), color = MutedText, fontSize = 10.sp)
+                    Text("—", modifier = Modifier.width(80.dp), color = MutedText, fontSize = 10.sp, textAlign = TextAlign.Center)
+                }
+            }
+        }
     }
 }
