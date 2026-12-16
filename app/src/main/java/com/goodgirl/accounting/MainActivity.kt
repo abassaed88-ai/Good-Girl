@@ -274,6 +274,7 @@ private fun GoodGirlApp() {
             }
         )
     }
+    var activePage by remember { mutableStateOf("dashboard") }
     val selectedPalette = appPaletteFor(darkThemeEnabled, "ocean")
     SideEffect {
         activePalette = selectedPalette
@@ -309,7 +310,6 @@ private fun GoodGirlApp() {
             }
         }
     }
-    var activePage by remember { mutableStateOf("dashboard") }
     var showCalculator by remember { mutableStateOf(false) }
     var statementPartyId by remember { mutableStateOf<String?>(null) }
     var statementReturnPage by remember { mutableStateOf("parties") }
