@@ -104,19 +104,14 @@ class DailySalesArabicTextInputTest {
     ) {
         val field = composeRule.onNodeWithTag(fieldTag)
         field.performScrollTo().performClick()
-        composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithTag(fieldTag)
-                .fetchSemanticsNodes()
-                .any { it.config[SemanticsProperties.Focused] }
-        }
-
         var typed = ""
         expected.forEach { character ->
             typed += character
             composeRule.onNodeWithTag(fieldTag).performTextInput(character.toString())
-            composeRule.waitForIdle()
             composeRule.waitUntil(5_000) {
-                composeRule.onAllNodesWithTag(fieldTag).fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithTag(fieldTag).fetchSemanticsNodes().any { node ->
+                    node.config[SemanticsProperties.EditableText].text == typed
+                }
             }
             val visibleValue = composeRule.onNodeWithTag(fieldTag).fetchSemanticsNode()
                 .config[SemanticsProperties.EditableText]
