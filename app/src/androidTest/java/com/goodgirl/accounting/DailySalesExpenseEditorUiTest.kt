@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -115,8 +117,11 @@ class DailySalesExpenseEditorUiTest {
                     composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId").assertExists()
                 }.isSuccess
             }
-            // The expense action now lives inside each pending-sale card; scroll the
-            // actual control into the vertical viewport instead of swiping a removed grid.
+            // The expense control is in the horizontally scrollable draft table.
+            // Reveal the columns on the opposite side before bringing it into view.
+            composeRule.onNodeWithTag("daily-sales-pending-table")
+                .performScrollTo()
+                .performTouchInput { swipeRight() }
             val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
