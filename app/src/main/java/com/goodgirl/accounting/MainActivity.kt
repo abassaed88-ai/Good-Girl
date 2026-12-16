@@ -7742,6 +7742,8 @@ private fun DailySalesScreen(
 
 }
 
+}
+}
 
 @Composable
 private fun DailySalesTotals(
