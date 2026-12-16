@@ -109,15 +109,12 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithText(productName).performClick()
             composeRule.waitForIdle()
 
-            // The entry panels are laid out horizontally; reveal the third panel before
-            // interacting with its customer picker on a portrait emulator.
-            repeat(2) {
-                composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                    .performTouchInput { swipeLeft() }
-            }
-            // Customer selection is in the third functional entry panel.
-            composeRule.onNodeWithTag("daily-sales-customer-picker")
+            // Bring the containing panel into view first. Scrolling the nested picker
+            // directly is unreliable inside the horizontally scrolling entry workspace.
+            composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
                 .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-customer-picker")
                 .assertIsDisplayed()
                 .performClick()
             composeRule.onNodeWithText(customerName).performClick()
