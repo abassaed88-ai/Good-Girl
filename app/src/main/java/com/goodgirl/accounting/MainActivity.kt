@@ -7221,7 +7221,7 @@ private fun DailySalesScreen(
                                                 }
                                             }
                                         },
-                                        enabled = !isSaving && editingDraftLineId != pending.id,
+                                        enabled = !isSaving && isDraftPersisted && editingDraftLineId == null && !showExpenseEditor,
                                         modifier = Modifier.weight(1f)
                                     ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
                                 }
