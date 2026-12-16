@@ -277,6 +277,16 @@ private fun GoodGirlApp() {
     val selectedPalette = appPaletteFor(darkThemeEnabled, "ocean")
     SideEffect {
         activePalette = selectedPalette
+        (context as? MainActivity)?.let { activity ->
+            val targetOrientation = if (activePage == "daily_sales" || activePage == "pos") {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+            if (activity.requestedOrientation != targetOrientation) {
+                activity.requestedOrientation = targetOrientation
+            }
+        }
         (context as? MainActivity)?.window?.let { window ->
             val systemBarColor = selectedPalette.background.toArgb()
             window.statusBarColor = systemBarColor
