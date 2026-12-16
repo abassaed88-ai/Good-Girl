@@ -375,7 +375,7 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
                     OutlinedTextField(
                         value = reopenReason,
                         onValueChange = { reopenReason = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("period-close-reopen-reason"),
                         label = { Text("سبب إعادة الفتح") },
                         minLines = 2,
                         enabled = !reopening
@@ -390,6 +390,7 @@ fun PeriodClosingScreen(onBack: () -> Unit) {
             confirmButton = {
                 Button(
                     enabled = !reopening && reopenReason.isNotBlank(),
+                    modifier = Modifier.testTag("period-close-reopen-confirm"),
                     onClick = {
                         val cleanReason = reopenReason.trim()
                         reopening = true
