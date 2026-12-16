@@ -11,6 +11,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.goodgirl.accounting.data.PeriodClosingRepository
+import com.goodgirl.accounting.data.local.AccountingDatabase
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,6 +94,14 @@ class PeriodClosingScreenUiTest {
                 ).assertIsDisplayed()
             }.isSuccess
         }
+        val database = AccountingDatabase.getInstance(
+            InstrumentationRegistry.getInstrumentation().targetContext
+        )
+        val entriesAfterClose = runBlocking { database.journalEntryDao().getAll() }
+        val activeClose = PeriodClosingRepository.activeClosures(entriesAfterClose)
+            .single { it.currencyCode == "SYP" }
+        assertTrue(entriesAfterClose.any { it.id == activeClose.closingEntry.id })
+
         composeRule.onNodeWithText("قيد الإقفال:", substring = true)
             .performScrollTo()
             .assertIsDisplayed()
@@ -109,6 +122,18 @@ class PeriodClosingScreenUiTest {
                 ).assertIsDisplayed()
             }.isSuccess
         }
+        val entriesAfterReopen = runBlocking { database.journalEntryDao().getAll() }
+        assertTrue(entriesAfterReopen.any { it.id == activeClose.closingEntry.id })
+        assertTrue(
+            entriesAfterReopen.any {
+                it.sourceType == "PERIOD_CLOSE_REVERSAL" &&
+                    it.sourceId == activeClose.closingEntry.id
+            }
+        )
+        assertTrue(
+            PeriodClosingRepository.activeClosures(entriesAfterReopen)
+                .none { it.closingEntry.id == activeClose.closingEntry.id }
+        )
     }
 
 }
