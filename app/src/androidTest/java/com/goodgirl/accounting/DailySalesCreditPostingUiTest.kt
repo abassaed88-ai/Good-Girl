@@ -113,7 +113,7 @@ class DailySalesCreditPostingUiTest {
             // interacting with its customer picker on a portrait emulator.
             repeat(2) {
                 composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                    .performTouchInput { swipeRight() }
+                    .performTouchInput { swipeLeft() }
             }
             // Customer selection is in the third functional entry panel.
             composeRule.onNodeWithTag("daily-sales-customer-picker")
