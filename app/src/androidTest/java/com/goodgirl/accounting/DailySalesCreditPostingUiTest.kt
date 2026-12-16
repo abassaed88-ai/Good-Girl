@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -109,10 +110,14 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithText(productName).performClick()
             composeRule.waitForIdle()
 
-            // Bring the containing panel into view first. Scrolling the nested picker
-            // directly is unreliable inside the horizontally scrolling entry workspace.
-            composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
+            // First reveal the entry workspace in the outer vertical viewport.
+            // Then scroll its horizontal row to the customer panel explicitly.
+            composeRule.onNodeWithTag("daily-sales-entry-workspace")
                 .performScrollTo()
+                .assertIsDisplayed()
+            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
+                .performScrollToNode(hasTestTag("daily-sales-entry-panel-customer"))
+            composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-customer-picker")
                 .assertIsDisplayed()
