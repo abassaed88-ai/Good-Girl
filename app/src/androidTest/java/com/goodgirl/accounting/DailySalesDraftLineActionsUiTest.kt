@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -109,10 +111,11 @@ class DailySalesDraftLineActionsUiTest {
             }
 
             composeRule.onNodeWithTag("daily-sales-pending-line-$lineId")
+                .assertExists()
+            composeRule.onNodeWithTag("daily-sales-pending-table")
                 .performScrollTo()
-                .assertIsDisplayed()
-            composeRule.onNodeWithText("تعديل")
-                .performScrollTo()
+                .performTouchInput { swipeRight() }
+            composeRule.onNodeWithTag("daily-sales-edit-line-$lineId")
                 .performClick()
             composeRule.onNodeWithTag("daily-sales-quantity")
                 .performScrollTo()
@@ -131,8 +134,9 @@ class DailySalesDraftLineActionsUiTest {
             composeRule.onNodeWithTag("daily-sales-pending-line-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
-            composeRule.onNodeWithText("حذف")
-                .performScrollTo()
+            composeRule.onNodeWithTag("daily-sales-pending-table")
+                .performTouchInput { swipeRight() }
+            composeRule.onNodeWithTag("daily-sales-delete-line-$lineId")
                 .performClick()
             composeRule.waitUntil(15_000) {
                 runBlocking { repository.loadSnapshot().lines.isEmpty() }
