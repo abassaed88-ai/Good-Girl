@@ -7222,7 +7222,7 @@ private fun DailySalesScreen(
                                         TextButton(
                                             onClick = { beginEditingDailySalesDraftLine(pending, index, pendingProduct?.purchaseCost) },
                                             enabled = !isSaving && isDraftPersisted,
-                                            modifier = Modifier.weight(1f)
+                                            modifier = Modifier.weight(1f).testTag("daily-sales-edit-line-${pending.id}")
                                         ) { Text("تعديل", fontSize = 10.sp) }
                                         TextButton(
                                             onClick = {
@@ -7236,7 +7236,7 @@ private fun DailySalesScreen(
                                                 }
                                             },
                                             enabled = !isSaving && isDraftPersisted && editingDraftLineId == null && !showExpenseEditor,
-                                            modifier = Modifier.weight(1f)
+                                            modifier = Modifier.weight(1f).testTag("daily-sales-delete-line-${pending.id}")
                                         ) { Text("حذف", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                                     }
                                 }
