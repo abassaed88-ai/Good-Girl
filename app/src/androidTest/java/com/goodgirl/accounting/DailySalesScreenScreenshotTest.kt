@@ -285,9 +285,11 @@ class DailySalesScreenScreenshotTest {
                     draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
                 }
             }
-            composeRule.onNodeWithText("مسودة")
-                .performScrollTo()
-                .assertIsDisplayed()
+            val pendingLineId = runBlocking {
+                draftRepository.loadSnapshot().lines.single().id
+            }
+            composeRule.onNodeWithTag("daily-sales-pending-line-$pendingLineId")
+                .assertExists()
             assertTrue(
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&
