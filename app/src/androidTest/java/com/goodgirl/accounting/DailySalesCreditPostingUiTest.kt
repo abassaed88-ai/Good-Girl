@@ -14,7 +14,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.goodgirl.accounting.data.DailySalesDraftRepository
@@ -113,7 +112,7 @@ class DailySalesCreditPostingUiTest {
             // interacting with its customer picker on a portrait emulator.
             repeat(2) {
                 composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                    .performTouchInput { swipeLeft() }
+                    .performTouchInput { swipe(start = centerRight, end = centerLeft) }
             }
             // Customer selection is in the third functional entry panel.
             composeRule.onNodeWithTag("daily-sales-customer-picker")
