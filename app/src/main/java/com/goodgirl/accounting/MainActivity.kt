@@ -7430,9 +7430,13 @@ private fun DailySalesScreen(
                 color = CardSurface
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxSize().padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                     Text(
                         "مراجعة المبيعات قبل الترحيل",
                         modifier = Modifier.testTag("daily-sales-review-title"),
@@ -7499,6 +7503,7 @@ private fun DailySalesScreen(
                         color = MutedText,
                         fontSize = 11.sp
                     )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         TextButton(
                             onClick = { showDailySalesReview = false },
