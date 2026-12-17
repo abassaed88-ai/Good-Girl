@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performTextReplacement
@@ -115,8 +114,8 @@ class DailySalesCreditPostingUiTest {
             composeRule.onNodeWithTag("daily-sales-entry-workspace")
                 .performScrollTo()
                 .assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-entry-table-scroll")
-                .performScrollToNode(hasTestTag("daily-sales-entry-panel-customer"))
+            // The three entry panels are laid out side-by-side in landscape.
+            // The row itself is not a scroll container, so assert the customer panel directly.
             composeRule.onNodeWithTag("daily-sales-entry-panel-customer")
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-customer-picker")

@@ -259,8 +259,12 @@ class DailySalesScreenScreenshotTest {
                 .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-customer-header").assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-entry-expense-header").assertIsDisplayed()
+            // Bring the lower part of the customer panel into the viewport before
+            // asserting the note and action controls; the app has a fixed bottom bar.
+            composeRule.onNodeWithTag("daily-sales-entry-action-header")
+                .performScrollTo()
+                .assertIsDisplayed()
             composeRule.onNodeWithTag("daily-sales-note").assertIsDisplayed()
-            composeRule.onNodeWithTag("daily-sales-entry-action-header").assertIsDisplayed()
             val entryDetails = saveScreenshot("daily-sales-entry-details.png")
 
             assertFalse(
@@ -285,9 +289,11 @@ class DailySalesScreenScreenshotTest {
                     draftRepository.loadSnapshot().lines.singleOrNull()?.productId == entryProductId
                 }
             }
-            composeRule.onNodeWithText("مسودة")
-                .performScrollTo()
-                .assertIsDisplayed()
+            val pendingLineId = runBlocking {
+                draftRepository.loadSnapshot().lines.single().id
+            }
+            composeRule.onNodeWithTag("daily-sales-pending-line-$pendingLineId")
+                .assertExists()
             assertTrue(
                 screen.length() > 1_000L &&
                     ledger.length() > 1_000L &&

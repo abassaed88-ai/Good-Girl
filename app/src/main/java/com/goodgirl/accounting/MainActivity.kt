@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
@@ -37,6 +38,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Divider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -273,9 +275,20 @@ private fun GoodGirlApp() {
             }
         )
     }
+    var activePage by remember { mutableStateOf("dashboard") }
     val selectedPalette = appPaletteFor(darkThemeEnabled, "ocean")
     SideEffect {
         activePalette = selectedPalette
+        (context as? MainActivity)?.let { activity ->
+            val targetOrientation = if (activePage == "daily_sales" || activePage == "pos") {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+            if (activity.requestedOrientation != targetOrientation) {
+                activity.requestedOrientation = targetOrientation
+            }
+        }
         (context as? MainActivity)?.window?.let { window ->
             val systemBarColor = selectedPalette.background.toArgb()
             window.statusBarColor = systemBarColor
@@ -298,7 +311,6 @@ private fun GoodGirlApp() {
             }
         }
     }
-    var activePage by remember { mutableStateOf("dashboard") }
     var showCalculator by remember { mutableStateOf(false) }
     var statementPartyId by remember { mutableStateOf<String?>(null) }
     var statementReturnPage by remember { mutableStateOf("parties") }
@@ -6977,12 +6989,12 @@ private fun DailySalesScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .testTag("daily-sales-entry-table-scroll")
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        .testTag("daily-sales-entry-table-scroll"),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Top
                 ) {
                     Card(
-                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-material"),
+                        modifier = Modifier.weight(1f).testTag("daily-sales-entry-panel-material"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
@@ -7039,7 +7051,7 @@ private fun DailySalesScreen(
                     }
 
                     Card(
-                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-price"),
+                        modifier = Modifier.weight(1f).testTag("daily-sales-entry-panel-price"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
@@ -7086,7 +7098,7 @@ private fun DailySalesScreen(
                     }
 
                     Card(
-                        modifier = Modifier.width(300.dp).testTag("daily-sales-entry-panel-customer"),
+                        modifier = Modifier.weight(1f).testTag("daily-sales-entry-panel-customer"),
                         shape = RoundedCornerShape(14.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, BrandBlue.copy(alpha = 0.24f)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
@@ -7169,70 +7181,82 @@ private fun DailySalesScreen(
 
                 if (pendingDailySales.isNotEmpty()) {
                     Text("سطور المبيعات المضافة", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    pendingDailySales.forEachIndexed { index, pending ->
-                        val pendingProduct = products.firstOrNull { it.id == pending.productId }
-                        val amount = pending.quantity.toBigDecimal().multiply(pending.unitPrice.toBigDecimal()).subtract(pending.discount.toBigDecimal())
-                        val unitCost = (pending.purchaseCostSnapshot ?: pendingProduct?.purchaseCost)?.toBigDecimalOrNull() ?: BigDecimal.ZERO
-                        val factor = pending.unitFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
-                        val pendingProfit = amount.subtract(pending.quantity.toBigDecimal().multiply(factor).multiply(unitCost))
-                        Card(
-                            modifier = Modifier.fillMaxWidth().testTag("daily-sales-pending-line-${pending.id}"),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                        ) {
-                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${index + 1}. ${pending.productName}", color = Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                    Text("مسودة", color = MutedText, fontSize = 10.sp)
+                    Card(
+                        modifier = Modifier.fillMaxWidth().testTag("daily-sales-pending-table"),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("daily-sales-pending-table-scroll")) {
+                            Row(
+                                modifier = Modifier.width(1010.dp).background(CardSurface).padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("المادة", Modifier.width(150.dp).padding(horizontal = 6.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("الكمية / الوحدة", Modifier.width(105.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("سعر البيع", Modifier.width(105.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("الإجمالي", Modifier.width(105.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("الربح", Modifier.width(105.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("العميل", Modifier.width(105.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("المصروفات", Modifier.width(115.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("الملاحظات", Modifier.width(100.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("الإجراءات", Modifier.width(120.dp), color = Ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            }
+                            Divider(color = MutedText.copy(alpha = 0.25f))
+                            pendingDailySales.forEachIndexed { index, pending ->
+                                val pendingProduct = products.firstOrNull { it.id == pending.productId }
+                                val amount = pending.quantity.toBigDecimal().multiply(pending.unitPrice.toBigDecimal()).subtract(pending.discount.toBigDecimal())
+                                val unitCost = (pending.purchaseCostSnapshot ?: pendingProduct?.purchaseCost)?.toBigDecimalOrNull() ?: BigDecimal.ZERO
+                                val factor = pending.unitFactor.toBigDecimalOrNull() ?: BigDecimal.ONE
+                                val pendingProfit = amount.subtract(pending.quantity.toBigDecimal().multiply(factor).multiply(unitCost))
+                                val expenseTotalsForLine = pending.expenses.groupBy { it.currencyCode }.mapValues { (_, expenses) ->
+                                    expenses.fold(BigDecimal.ZERO) { total, expense -> total.add(expense.amount.toBigDecimal()) }
                                 }
-                                Text(
-                                    "${pending.quantity} ${pending.unitName}  •  ${amount.stripTrailingZeros().toPlainString()} ${pending.currencyCode}",
-                                    color = Ink,
-                                    fontSize = 11.sp
-                                )
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("الربح: ${pendingProfit.stripTrailingZeros().toPlainString()} ${pending.currencyCode}", color = if (pendingProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    Text(customers.firstOrNull { it.id == pending.customerId }?.name ?: "نقدي", color = MutedText, fontSize = 10.sp)
-                                }
-                                TextButton(
-                                    onClick = { beginEditingDailySalesExpenses(pending) },
-                                    enabled = !isSaving && isDraftPersisted,
-                                    modifier = Modifier.fillMaxWidth().testTag("daily-sales-expense-cell-${pending.id}")
+                                Row(
+                                    modifier = Modifier.width(1010.dp).testTag("daily-sales-pending-line-${pending.id}").padding(vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    val totals = pending.expenses.groupBy { it.currencyCode }.mapValues { (_, expenses) ->
-                                        expenses.fold(BigDecimal.ZERO) { total, expense -> total.add(expense.amount.toBigDecimal()) }
-                                    }
-                                    Text(if (totals.isEmpty()) "إضافة مصروف" else formatCurrencyTotals(totals))
-                                }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = { beginEditingDailySalesDraftLine(pending, index, pendingProduct?.purchaseCost) },
-                                        enabled = !isSaving && isDraftPersisted,
-                                        modifier = Modifier.weight(1f)
-                                    ) { Text("تعديل") }
+                                    Text("${index + 1}. ${pending.productName}", Modifier.width(150.dp).padding(horizontal = 6.dp), color = Ink, fontSize = 11.sp, maxLines = 2)
+                                    Text("${pending.quantity} ${pending.unitName}", Modifier.width(105.dp), color = Ink, fontSize = 11.sp)
+                                    Text("${pending.unitPrice} ${pending.currencyCode}", Modifier.width(105.dp), color = Ink, fontSize = 11.sp)
+                                    Text("${amount.stripTrailingZeros().toPlainString()} ${pending.currencyCode}", Modifier.width(105.dp), color = Ink, fontSize = 11.sp)
+                                    Text("${pendingProfit.stripTrailingZeros().toPlainString()} ${pending.currencyCode}", Modifier.width(105.dp), color = if (pendingProfit >= BigDecimal.ZERO) SoftGreen else SoftRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(customers.firstOrNull { it.id == pending.customerId }?.name ?: "نقدي", Modifier.width(105.dp), color = MutedText, fontSize = 11.sp, maxLines = 2)
                                     TextButton(
-                                        onClick = {
-                                            scope.launch {
-                                                try {
-                                                    dailySalesDraftRepository.removePendingLine(pending.id)
-                                                    pendingDailySales.remove(pending)
-                                                } catch (error: Exception) {
-                                                    message = error.message ?: "تعذر حذف السطر من المسودة"
+                                        onClick = { beginEditingDailySalesExpenses(pending) },
+                                        enabled = !isSaving && isDraftPersisted,
+                                        modifier = Modifier.width(115.dp).testTag("daily-sales-expense-cell-${pending.id}")
+                                    ) {
+                                        Text(if (expenseTotalsForLine.isEmpty()) "إضافة مصروف" else formatCurrencyTotals(expenseTotalsForLine), fontSize = 10.sp)
+                                    }
+                                    Text(pending.note.ifBlank { "—" }, Modifier.width(100.dp), color = MutedText, fontSize = 10.sp, maxLines = 2)
+                                    Row(Modifier.width(120.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        TextButton(
+                                            onClick = { beginEditingDailySalesDraftLine(pending, index, pendingProduct?.purchaseCost) },
+                                            enabled = !isSaving && isDraftPersisted,
+                                            modifier = Modifier.weight(1f).testTag("daily-sales-edit-line-${pending.id}")
+                                        ) { Text("تعديل", fontSize = 10.sp) }
+                                        TextButton(
+                                            onClick = {
+                                                scope.launch {
+                                                    try {
+                                                        dailySalesDraftRepository.removePendingLine(pending.id)
+                                                        pendingDailySales.remove(pending)
+                                                    } catch (error: Exception) {
+                                                        message = error.message ?: "تعذر حذف السطر من المسودة"
+                                                    }
                                                 }
-                                            }
-                                        },
-                                        enabled = !isSaving && editingDraftLineId != pending.id,
-                                        modifier = Modifier.weight(1f)
-                                    ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                                            },
+                                            enabled = !isSaving && isDraftPersisted && editingDraftLineId == null && !showExpenseEditor,
+                                            modifier = Modifier.weight(1f).testTag("daily-sales-delete-line-${pending.id}")
+                                        ) { Text("حذف", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
+                                    }
                                 }
-                                if (pending.note.isNotBlank()) Text("ملاحظة: ${pending.note}", color = MutedText, fontSize = 10.sp)
+                                if (index < pendingDailySales.lastIndex) Divider(color = MutedText.copy(alpha = 0.18f))
                             }
                         }
                     }
                 }
-            }
-        }
-if (editingDraftLineId != null) {
+                if (editingDraftLineId != null) {
                     TextButton(
                         onClick = { cancelEditingDailySalesDraftLine() },
                         enabled = !isSaving,
@@ -7400,15 +7424,19 @@ if (editingDraftLineId != null) {
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth().padding(16.dp)
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f).padding(16.dp)
                     .testTag("daily-sales-review-dialog"),
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(18.dp).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxSize().padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                     Text(
                         "مراجعة المبيعات قبل الترحيل",
                         modifier = Modifier.testTag("daily-sales-review-title"),
@@ -7475,6 +7503,7 @@ if (editingDraftLineId != null) {
                         color = MutedText,
                         fontSize = 11.sp
                     )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         TextButton(
                             onClick = { showDailySalesReview = false },
@@ -7729,6 +7758,8 @@ if (editingDraftLineId != null) {
 
 }
 
+}
+}
 
 @Composable
 private fun DailySalesTotals(
