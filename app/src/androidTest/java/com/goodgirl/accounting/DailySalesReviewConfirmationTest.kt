@@ -144,7 +144,26 @@ class DailySalesReviewConfirmationTest {
                     failure
                 )
             }
-            composeRule.onNodeWithTag("daily-sales-review-dialog").assertIsDisplayed()
+            try {
+                composeRule.onNodeWithTag("daily-sales-review-dialog").assertIsDisplayed()
+            } catch (failure: Throwable) {
+                val dialogNodes = composeRule.onAllNodesWithTag("daily-sales-review-dialog")
+                    .fetchSemanticsNodes()
+                val nodeBounds = dialogNodes.joinToString(separator = "\\n") { node ->
+                    "dialogNode id=${node.id} boundsInRoot=${node.boundsInRoot} config=${node.config}"
+                }
+                val root = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+                val metrics = composeRule.activity.resources.displayMetrics
+                throw AssertionError(
+                    "Daily sales review dialog exists but is not displayed. " +
+                        "requestedOrientation=${composeRule.activity.requestedOrientation}, " +
+                        "configurationOrientation=${composeRule.activity.resources.configuration.orientation}, " +
+                        "display=${metrics.widthPixels}x${metrics.heightPixels}, " +
+                        "density=${metrics.density}.\\n$nodeBounds\\nRoot semantics:\\n" +
+                        dumpSemanticsTree(root),
+                    failure
+                )
+            }
             composeRule.onNodeWithTag("daily-sales-review-title").assertIsDisplayed()
             composeRule.onNodeWithText("مراجعة المبيعات قبل الترحيل").assertIsDisplayed()
             composeRule.onNodeWithText("تأكيد الترحيل").assertIsDisplayed()
