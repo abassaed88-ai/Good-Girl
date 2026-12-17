@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -119,9 +119,9 @@ class DailySalesExpenseEditorUiTest {
             }
             // The expense control is in the horizontally scrollable draft table.
             // Reveal the columns on the opposite side before bringing it into view.
-            composeRule.onNodeWithTag("daily-sales-pending-table")
+            composeRule.onNodeWithTag("daily-sales-pending-table-scroll")
                 .performScrollTo()
-                .performTouchInput { swipeRight() }
+                .performTouchInput { swipeLeft() }
             val expenseCell = composeRule.onNodeWithTag("daily-sales-expense-cell-$lineId")
                 .performScrollTo()
                 .assertIsDisplayed()
