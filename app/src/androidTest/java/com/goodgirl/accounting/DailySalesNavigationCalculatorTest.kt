@@ -46,6 +46,10 @@ class DailySalesNavigationCalculatorTest {
         composeRule.onNodeWithTag("calculator-fab")
             .assertIsDisplayed()
             .performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("الحاسبة السريعة")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("الحاسبة السريعة").assertIsDisplayed()
 
         composeRule.onNodeWithTag("calculator-key-9").performClick()
