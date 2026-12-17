@@ -7186,7 +7186,7 @@ private fun DailySalesScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                        Column(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("daily-sales-pending-table-scroll")) {
                             Row(
                                 modifier = Modifier.width(1010.dp).background(CardSurface).padding(vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
